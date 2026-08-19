@@ -81,6 +81,10 @@
             padding: 0.5rem 0;
             font-size: 5rem;
             line-height: 1;
+            font-family: "Noto Serif SC", "SimSun", "STSong", "Songti SC", "Microsoft YaHei", serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+            font-variant-emoji: text;
+            -webkit-text-fill-color: currentColor;
+            color: var(--color-ink);
         }
 
         /* 大卦象里的爻：比小卦象更大 */
@@ -302,6 +306,10 @@
 
         .section-title .icon {
             color: var(--color-copper);
+            font-family: "Noto Serif SC", "SimSun", "STSong", "Songti SC", "Microsoft YaHei", serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+            font-variant-emoji: text;
+            -webkit-text-fill-color: currentColor;
+            font-style: normal;
         }
 
         .moving-yao-list {
@@ -1017,7 +1025,7 @@
         }
 
         async function getInterpretation(payload) {
-            const res = await fetch('http://localhost:3000/api/interpret', {
+            const res = await fetch('/api/interpret', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)

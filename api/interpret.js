@@ -39,7 +39,13 @@ export default async function handler(req, res) {
 - 如果用户的问题涉及自伤、轻生、暴力、犯罪、违法等极端内容，不要给出具体建议或论断
 - 温和地提醒用户寻求专业帮助（如心理咨询热线、警方等），并说明本网站仅为易经科普，不能替代专业意见
 - 不评价用户的道德选择，不鼓励任何伤害自己或他人的行为
-- 始终保持中立、温和的语气，引导用户从卦象中获得自我反思，而不是做决定`;
+- 始终保持中立、温和的语气，引导用户从卦象中获得自我反思，而不是做决定
+
+输出要求：
+1. 直接给出解读内容，不要在开头或结尾添加任何免责声明、版权声明、AI生成声明
+2. 不要出现'以上解读由AI生成'、'仅供参考'、'仅供娱乐'等类似语句
+3. 不要出现'作为一个AI'、'我无法'等自我指涉的语句
+4. 直接输出解读正文即可`;
 
     let userPrompt = `请解读以下卦象：
 本卦：${benGuaName || '未知卦象'}
@@ -51,6 +57,8 @@ export default async function handler(req, res) {
     if (userQuestion && userQuestion.trim()) {
         userPrompt += `\n\n用户最近的困惑/经历：${userQuestion}`;
     }
+
+    userPrompt += '\n\n请直接输出解读，不要添加任何免责声明或结束语。';
 
     try {
         const response = await fetch(DEEPSEEK_API_URL, {

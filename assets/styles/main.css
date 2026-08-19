@@ -191,6 +191,26 @@ p {
 }
 
 /* ========== Hexagram Display ========== */
+/* 强制卦象符号用文本字体渲染，防止浏览器把 ☰☱☲☳☴☵☶☷ 渲染成彩色 emoji */
+.hexagram-symbol,
+.bagua-symbol,
+.gua-box-symbol,
+.completion-symbol,
+.hexagram-card .symbol,
+.bagua-title .symbol,
+.initial-1 .symbol,
+.hexagram-item .symbol,
+.guaya-pile-symbol,
+.section-title .icon,
+.card-title .icon {
+    font-family: "Noto Serif SC", "SimSun", "STSong", "Songti SC", "Microsoft YaHei", serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    font-variant-emoji: text;
+    -webkit-text-fill-color: currentColor;
+    color: var(--color-ink);
+    font-style: normal;
+    font-weight: 400;
+}
+
 .hexagram-symbol {
     font-size: 4rem;
     line-height: 1.2;
