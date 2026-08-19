@@ -3,6 +3,14 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+    if (req.method === 'OPTIONS') {
+        return res.status(200).end();
+    }
+
     const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
     if (!DEEPSEEK_API_KEY) {
         return res.status(500).json({ error: '未配置 DEEPSEEK_API_KEY 环境变量' });
@@ -34,11 +42,11 @@ export default async function handler(req, res) {
 - 始终保持中立、温和的语气，引导用户从卦象中获得自我反思，而不是做决定`;
 
     let userPrompt = `请解读以下卦象：
-本卦：${benGuaName}
-变卦：${bianGuaName}
+本卦：${benGuaName || '未知卦象'}
+变卦：${bianGuaName || '未知卦象'}
 动爻：${movingDesc}
-本卦卦象（从下到上，1=阳0=阴）：${benBinary.join(',')}
-变卦卦象：${bianBinary.join(',')}`;
+本卦卦象（从下到上，1=阳0=阴）：${Array.isArray(benBinary) ? benBinary.join(',') : '未知'}
+变卦卦象：${Array.isArray(bianBinary) ? bianBinary.join(',') : '未知'}`;
 
     if (userQuestion && userQuestion.trim()) {
         userPrompt += `\n\n用户最近的困惑/经历：${userQuestion}`;
