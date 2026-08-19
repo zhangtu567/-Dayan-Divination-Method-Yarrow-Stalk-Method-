@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六十四卦总览</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/main.css">
+    <style>
+        .hexagrams-page {
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        .page-header {
+            text-align: center;
+            padding: 2rem 1rem 1.5rem;
+            background: linear-gradient(180deg, rgba(212, 165, 116, 0.08) 0%, transparent 100%);
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: var(--color-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header .subtitle {
+            font-size: 0.85rem;
+            color: var(--color-light-ink);
+        }
+
+        .page-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem 2rem;
+        }
+
+        /* 搜索/筛选区 */
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--color-divider);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.85rem;
+            color: var(--color-light-ink);
+        }
+
+        .filter-input {
+            padding: 0.4rem 0.75rem;
+            border: 1px solid var(--color-divider);
+            border-radius: 6px;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--color-copper);
+        }
+
+        /* 八卦分组 */
+        .bagua-section {
+            margin-bottom: 2rem;
+        }
+
+        .bagua-title {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-ink);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--color-copper);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bagua-title .symbol {
+            font-size: 1.5rem;
+        }
+
+        /* 卦象网格 */
+        .hexagram-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .hexagram-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 0.5rem;
+            text-align: center;
+            border: 1px solid var(--color-divider);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+        }
+
+        .hexagram-card:hover {
+            border-color: var(--color-copper);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px var(--color-shadow);
+        }
+
+        .hexagram-card .symbol {
+            font-size: 2.5rem;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .hexagram-card .name {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--color-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .hexagram-card .index {
+            font-size: 0.75rem;
+            color: var(--color-light-ink);
+        }
+
+        /* 无结果提示 */
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--color-light-ink);
+        }
+
+        .no-results .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .hexagram-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+                gap: 0.5rem;
+            }
+
+            .hexagram-card .symbol {
+                font-size: 2rem;
+            }
+
+            .hexagram-card .name {
+                font-size: 0.9rem;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hexagrams-page">
+        <!-- 顶部标题 -->
+        <header class="page-header">
+            <h1>六十四卦总览</h1>
+            <p class="subtitle">周易六十四卦 · 情境模型</p>
+        </header>
+
+        <!-- 主内容 -->
+        <main class="page-content">
+            <!-- 筛选区 -->
+            <div class="filter-section">
+                <div class="filter-group">
+                    <span class="filter-label">搜索卦名：</span>
+                    <input type="text" class="filter-input" id="searchInput" placeholder="如：乾、坤">
+                </div>
+            </div>
+
+            <!-- 卦象列表容器 -->
+            <div id="hexagramListContainer">
+                <!-- 动态生成 -->
+            </div>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">开篇</a></li>
+                <li><a href="main.html" class="nav-link">演算</a></li>
+                <li><a href="bagua.html" class="nav-link">八卦</a></li>
+                <li><a href="hexagrams.html" class="nav-link active">六十四卦</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <script src="assets/scripts/hexagramsDB.js"></script>
+    <script>
+        // 八卦分组定义
+        const baguaGroups = [
+            {
+                name: '乾宫',
+                symbol: '☰',
+                gua: '乾',
+                hexagrams: []
+            },
+            {
+                name: '坤宫',
+                symbol: '☷',
+                gua: '坤',
+                hexagrams: []
+            },
+            {
+                name: '震宫',
+                symbol: '☳',
+                gua: '震',
+                hexagrams: []
+            },
+            {
+                name: '巽宫',
+                symbol: '☴',
+                gua: '巽',
+                hexagrams: []
+            },
+            {
+                name: '坎宫',
+                symbol: '☵',
+                gua: '坎',
+                hexagrams: []
+            },
+            {
+                name: '离宫',
+                symbol: '☲',
+                gua: '离',
+                hexagrams: []
+            },
+            {
+                name: '艮宫',
+                symbol: '☶',
+                gua: '艮',
+                hexagrams: []
+            },
+            {
+                name: '兑宫',
+                symbol: '☱',
+                gua: '兑',
+                hexagrams: []
+            }
+        ];
+
+        // 按外卦分组
+        function groupByOuterGua() {
+            hexagramsDB.forEach(hexagram => {
+                const group = baguaGroups.find(g => g.gua === hexagram.outerGua);
+                if (group) {
+                    group.hexagrams.push(hexagram);
+                }
+            });
+        }
+
+        // 渲染卦象列表
+        function renderHexagrams(filterText = '') {
+            const container = document.getElementById('hexagramListContainer');
+            const filter = filterText.toLowerCase().trim();
+            
+            // 如果有筛选条件，不分组显示
+            if (filter) {
+                const filtered = hexagramsDB.filter(h => 
+                    h.name.includes(filter) || 
+                    h.index.toString() === filter ||
+                    h.innerGua.includes(filter) ||
+                    h.outerGua.includes(filter)
+                );
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-results">
+                            <div class="icon">🔍</div>
+                            <p>未找到匹配「${filterText}」的卦象</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const grid = document.createElement('div');
+                grid.className = 'hexagram-grid';
+                
+                filtered.forEach(hexagram => {
+                    grid.appendChild(createHexagramCard(hexagram));
+                });
+
+                container.innerHTML = '';
+                container.appendChild(grid);
+                return;
+            }
+
+            // 默认分组显示
+            groupByOuterGua();
+            container.innerHTML = '';
+
+            baguaGroups.forEach(group => {
+                if (group.hexagrams.length === 0) return;
+
+                const section = document.createElement('div');
+                section.className = 'bagua-section';
+
+                section.innerHTML = `
+                    <h2 class="bagua-title">
+                        <span class="symbol">${group.symbol}</span>
+                        ${group.name}（${group.gua}为外卦）
+                    </h2>
+                `;
+
+                const grid = document.createElement('div');
+                grid.className = 'hexagram-grid';
+
+                group.hexagrams.forEach(hexagram => {
+                    grid.appendChild(createHexagramCard(hexagram));
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
+            });
+        }
+
+        function createHexagramCard(hexagram) {
+            const card = document.createElement('a');
+            card.className = 'hexagram-card';
+            card.href = 'hexagram-detail.html?index=' + hexagram.index;
+
+            card.innerHTML = `
+                <span class="symbol">${hexagram.symbol}</span>
+                <span class="name">${hexagram.name}</span>
+                <span class="index">第${hexagram.index}卦</span>
+            `;
+
+            return card;
+        }
+
+        // 搜索功能
+        const searchInput = document.getElementById('searchInput');
+        let searchTimeout;
+
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                renderHexagrams(this.value);
+            }, 300);
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderHexagrams();
+        });
+    </script>
+</body>
+</html>

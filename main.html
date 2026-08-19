@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大衍筮法 · 演算</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/main.css">
+    <style>
+        /* 主功能页专属样式 */
+        .main-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 70px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 3rem 1rem 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-ink);
+        }
+
+        .header .subtitle {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            color: var(--color-light-ink);
+            letter-spacing: 0.1em;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            gap: 3rem;
+        }
+
+        .start-section {
+            text-align: center;
+        }
+
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.25rem 2.5rem;
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            color: var(--color-paper);
+            background: linear-gradient(135deg, var(--color-ink), var(--color-light-ink));
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .start-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .start-btn .icon {
+            font-size: 1.5rem;
+        }
+
+        .question-section {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .question-section .label {
+            display: block;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--color-ink);
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .question-section .hint {
+            font-size: 0.85rem;
+            color: #8B7355;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .question-textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 1rem;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            color: var(--color-text);
+            background: white;
+            border: 1px solid var(--color-divider);
+            border-radius: 8px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .question-textarea:focus {
+            outline: none;
+            border-color: var(--color-copper);
+            box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.15);
+        }
+
+        .question-textarea::placeholder {
+            color: var(--color-light-ink);
+            font-style: italic;
+        }
+
+        .divider {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--color-copper), transparent);
+            margin: 1rem 0;
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            max-width: 500px;
+        }
+
+        .info-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--color-divider);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .info-card:hover {
+            border-color: var(--color-copper);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px var(--color-shadow);
+        }
+
+        .info-card .icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-card .title {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--color-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .info-card .desc {
+            font-size: 0.8rem;
+            color: var(--color-light-ink);
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .start-btn {
+                padding: 1rem 1.5rem;
+                font-size: 1.1rem;
+            }
+
+            .info-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-page">
+        <header class="header">
+            <h1>大衍筮法</h1>
+            <p class="subtitle">周 易 科 普 · 思 维 演 习</p>
+        </header>
+
+        <main class="main-content">
+            <!-- 开始演算入口 -->
+            <section class="start-section">
+                <button class="start-btn" id="startBtn">
+                    <span class="icon">䷿</span>
+                    <span>开始大衍筮法演算</span>
+                </button>
+            </section>
+
+            <!-- 用户问题输入 -->
+            <section class="question-section">
+                <label class="label" for="userQuestion">
+                    近期处境 / 思考的问题
+                    <span class="divider"></span>
+                </label>
+                <p class="hint">（选填）写下你近期的困惑或思考的问题，将在演算结果中用于参考</p>
+                <textarea 
+                    class="question-textarea" 
+                    id="userQuestion"
+                    placeholder="例如：近期在职业选择上感到迷茫，不知该留在现职还是接受新机会..."
+                    maxlength="300"
+                ></textarea>
+                <div id="charCount" style="text-align:right;font-size:0.75rem;color:#aaa;margin-top:0.35rem;">0/300</div>
+            </section>
+
+            <!-- 科普导航卡片 -->
+            <section class="info-cards">
+                <a href="bagua.html" class="info-card">
+                    <span class="icon">☰</span>
+                    <span class="title">八卦科普</span>
+                    <span class="desc">阴阳·四象·八卦</span>
+                </a>
+                <a href="hexagrams.html" class="info-card">
+                    <span class="icon">䷾</span>
+                    <span class="title">六十四卦</span>
+                    <span class="desc">总览与查阅</span>
+                </a>
+            </section>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">开篇</a></li>
+                <li><a href="main.html" class="nav-link active">演算</a></li>
+                <li><a href="bagua.html" class="nav-link">八卦</a></li>
+                <li><a href="hexagrams.html" class="nav-link">六十四卦</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <script>
+        // ===== 全局活动时间追踪 =====
+        var LAST_ACTIVITY_KEY = 'lastActivityTime';
+        var IDLE_TIMEOUT = 10 * 60 * 1000; // 10分钟
+
+        function updateActivityTime() {
+            localStorage.setItem(LAST_ACTIVITY_KEY, Date.now());
+        }
+        function getLastActivityTime() {
+            return parseInt(localStorage.getItem(LAST_ACTIVITY_KEY) || '0', 10);
+        }
+
+        // 记录任意交互（点击、输入、滚动）
+        ['click', 'keydown', 'touchstart', 'scroll'].forEach(function(evt) {
+            document.addEventListener(evt, updateActivityTime, { passive: true });
+        });
+
+        // 页面加载时检查超时
+        (function checkIdleTimeout() {
+            var last = getLastActivityTime();
+            if (!last || (Date.now() - last) > IDLE_TIMEOUT) {
+                window.location.href = 'index.html';
+                return;
+            }
+            updateActivityTime();
+        })();
+
+        // 极端关键词列表
+        const SENSITIVE_KEYWORDS = ['自杀', '轻生', '杀人', '报复', '出轨', '自残', '他杀', '下毒', '纵火', '投毒', '炸药', '爆炸物', '虐待', '性侵', '强奸', '拐卖', '绑架'];
+
+        // 关键词检测
+        function containsSensitiveKeyword(text) {
+            return SENSITIVE_KEYWORDS.some(kw => text.includes(kw));
+        }
+
+        // HTML转义
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[c]);
+        }
+
+        // 显示自定义弹窗
+        function showConfirmModal(message, onConfirm) {
+            let overlay = document.getElementById('confirmModalOverlay');
+            let box = document.getElementById('confirmModalBox');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'confirmModalOverlay';
+                overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.45);z-index:99998;display:flex;align-items:center;justify-content:center;';
+                box = document.createElement('div');
+                box.id = 'confirmModalBox';
+                box.style.cssText = 'background:#fff;border-radius:12px;padding:1.75rem 1.5rem;max-width:310px;width:90%;margin:0 auto;font-family:var(--font-sans);box-shadow:0 8px 32px rgba(0,0,0,0.15);';
+                overlay.appendChild(box);
+                document.body.appendChild(overlay);
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === overlay) { hideConfirmModal(); }
+                });
+            }
+            box.innerHTML = '<p style="font-size:0.95rem;color:#333;line-height:1.7;margin:0 0 1.5rem;">' + escapeHtml(message) + '</p>' +
+                '<div style="display:flex;gap:0.75rem;justify-content:center;">' +
+                '<button id="modalCancelBtn" style="flex:1;padding:0.6rem;border:1px solid #ccc;border-radius:8px;background:#f5f5f5;color:#666;font-size:0.9rem;cursor:pointer;">取消</button>' +
+                '<button id="modalConfirmBtn" style="flex:1;padding:0.6rem;border:none;border-radius:8px;background:var(--color-ink);color:#fff;font-size:0.9rem;cursor:pointer;">我已知悉，继续</button>' +
+                '</div>';
+            document.getElementById('modalCancelBtn').onclick = hideConfirmModal;
+            document.getElementById('modalConfirmBtn').onclick = function() {
+                hideConfirmModal();
+                onConfirm();
+            };
+            overlay.style.display = 'flex';
+        }
+
+        function hideConfirmModal() {
+            const overlay = document.getElementById('confirmModalOverlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        // 页面加载时清空输入框（每次重新打开都视为新一次占卜）
+        const questionInput = document.getElementById('userQuestion');
+        const startBtn = document.getElementById('startBtn');
+        const charCount = document.getElementById('charCount');
+        const MAX_CHARS = 300;
+
+        window.addEventListener('DOMContentLoaded', function() {
+            updateActivityTime();
+            questionInput.value = '';
+            localStorage.removeItem('userQuestion');
+            localStorage.removeItem('aiInterpretationCache');
+        });
+
+        // 实时字数统计
+        questionInput.addEventListener('input', function() {
+            if (charCount) {
+                charCount.textContent = questionInput.value.length + '/' + MAX_CHARS;
+                charCount.style.color = questionInput.value.length >= MAX_CHARS ? '#c0392b' : '#aaa';
+            }
+        });
+
+        // 开始演算按钮
+        startBtn.addEventListener('click', function() {
+            const rawValue = questionInput.value;
+            const trimmed = rawValue.trim();
+
+            // 防止纯空格
+            if (trimmed.length > 0 && trimmed.length < 5) {
+                showConfirmModal('请至少输入5个字，或留空不填写（选填）', function() {});
+                return;
+            }
+
+            // 存储（空格视为空）
+            localStorage.setItem('userQuestion', trimmed);
+
+            // 敏感词检测
+            if (containsSensitiveKeyword(trimmed)) {
+                showConfirmModal('本网站为易经科普工具，仅提供卦象解读与思考参考，不能替代专业心理咨询或法律建议。如您正处于困境中，建议寻求专业人士的帮助。', function() {
+                    window.location.href = 'divination.html';
+                });
+            } else {
+                window.location.href = 'divination.html';
+            }
+        });
+    </script>
+</body>
+</html>

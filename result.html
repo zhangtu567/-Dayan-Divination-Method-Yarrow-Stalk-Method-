@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>演算结果 · 大衍筮法</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/main.css">
+    <style>
+        .result-page {
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* 顶部标题区 */
+        .result-header {
+            text-align: center;
+            padding: 2rem 1rem 1.5rem;
+            background: linear-gradient(180deg, rgba(212, 165, 116, 0.1) 0%, transparent 100%);
+        }
+
+        .result-header h1 {
+            font-size: 1.8rem;
+            color: var(--color-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-header .subtitle {
+            font-size: 0.85rem;
+            color: var(--color-light-ink);
+            letter-spacing: 0.05em;
+        }
+
+        /* 主内容区 */
+        .result-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem 2rem;
+        }
+
+        /* 卦象展示区 */
+        .hexagram-display-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .hexagram-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--color-divider);
+            box-shadow: 0 2px 8px var(--color-shadow);
+        }
+
+        .hexagram-card.ben-gua {
+            border-color: var(--color-ink);
+        }
+
+        .hexagram-card.bian-gua {
+            border-color: var(--color-copper);
+        }
+
+        .hexagram-card-label {
+            font-size: 0.8rem;
+            color: var(--color-light-ink);
+            margin-bottom: 0.5rem;
+            font-family: var(--font-sans);
+        }
+
+        .hexagram-symbol {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 0.25rem auto 0.75rem;
+            padding: 0.5rem 0;
+            font-size: 5rem;
+            line-height: 1;
+        }
+
+        /* 大卦象里的爻：比小卦象更大 */
+        .hexagram-symbol .big-yao {
+            width: 90px;
+            height: 12px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            align-items: center;
+        }
+
+        .hexagram-symbol .big-yao .line {
+            width: 100%;
+            height: 6px;
+            background: var(--color-ink);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        /* 大卦象阴爻：两段（用伪元素 ::before/::after，最稳定） */
+        .hexagram-symbol .big-yao .line.yin {
+            background: transparent;
+            position: relative;
+        }
+
+        .hexagram-symbol .big-yao .line.yin::before,
+        .hexagram-symbol .big-yao .line.yin::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38%;
+            height: 6px;
+            background: var(--color-ink);
+            border-radius: 3px;
+        }
+
+        .hexagram-symbol .big-yao .line.yin::before {
+            left: 1%;
+        }
+
+        .hexagram-symbol .big-yao .line.yin::after {
+            right: 1%;
+        }
+
+        /* 大卦象动爻样式（不区分动爻——保持全黑普通样式）*/
+
+        /* 本卦大卦象包裹：flex行布局，左侧爻位名称列 + 右侧卦象独立居中 */
+        .ben-symbol-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between; /* 左右撑开，爻位名称占左侧，卦象占右侧 */
+            margin: 0.25rem auto 0.75rem;
+        }
+        /* 右侧卦象列：独立居中 */
+        .ben-symbol-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .ben-symbol-wrapper .hexagram-symbol {
+            justify-content: center;
+        }
+        /* 爻位名称列：绝对定位浮在左侧，不占文档流空间 */
+        .ben-symbol-wrapper .yao-position-col {
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 2.5rem;
+        }
+        .ben-symbol-wrapper .yao-position-label {
+            font-size: 0.7rem;
+            color: #bbb;
+            font-family: var(--font-sans);
+            line-height: 1;
+            text-align: right;
+        }
+
+        .hexagram-name {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            color: var(--color-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .hexagram-detail {
+            font-size: 0.85rem;
+            color: var(--color-light-ink);
+        }
+
+        .hexagram-inner-outer {
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed var(--color-divider);
+            font-size: 0.9rem;
+        }
+
+        .hexagram-inner-outer span {
+            margin: 0 0.5rem;
+        }
+
+        /* 爻画展示 - 每一行固定结构确保爻线对齐 */
+        .yao-graphics {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            margin: 1rem auto;
+            width: 150px;
+        }
+
+        .yao-graphic {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            position: relative;
+            width: 130px;
+            height: 12px;
+        }
+
+        /* "动"字占位区：固定 24px 宽度，动爻显示、静爻透明 */
+        .yao-label {
+            width: 24px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--color-ochre);
+            font-weight: bold;
+            line-height: 1;
+            visibility: hidden;
+        }
+
+        .yao-graphic.moving .yao-label {
+            visibility: visible;
+        }
+
+        /* 爻线容器：固定 80px */
+        .yao-graphic .line {
+            width: 80px;
+            height: 4px;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            border-radius: 2px;
+        }
+
+        /* 爻值数字标签 */
+        .yao-value-label {
+            font-size: 0.75rem;
+            color: var(--color-light-ink);
+            font-family: var(--font-sans);
+            font-weight: normal;
+            line-height: 1;
+            width: 16px;
+            text-align: left;
+            flex-shrink: 0;
+        }
+
+        .yao-graphic.moving .yao-value-label {
+            color: var(--color-ochre);
+            font-weight: bold;
+        }
+
+        /* 阳爻（默认）：一整根实线 */
+        .yao-graphic .line.yang {
+            background: var(--color-ink);
+        }
+
+        /* 阴爻（默认）：中间断开的两段 — 总宽 80px，左右各 32px（=40%），中间 16px（=20%）空隙 */
+        .yao-graphic .line.yin {
+            background: none;
+            background-image:
+                linear-gradient(var(--color-ink), var(--color-ink)),
+                linear-gradient(var(--color-ink), var(--color-ink));
+            background-size: 40% 100%, 40% 100%;
+            background-position: 0% 50%, 100% 50%;
+            background-repeat: no-repeat, no-repeat;
+        }
+
+        /* 动爻颜色（阳爻换 background，阴爻换 background-image 颜色） */
+        .yao-graphic.moving .line.yang {
+            background: var(--color-ochre);
+            box-shadow: 0 0 6px rgba(139, 69, 19, 0.4);
+        }
+
+        .yao-graphic.moving .line.yin {
+            background-image:
+                linear-gradient(var(--color-ochre), var(--color-ochre)),
+                linear-gradient(var(--color-ochre), var(--color-ochre));
+            box-shadow: 0 0 6px rgba(139, 69, 19, 0.4);
+        }
+
+        /* 动爻列表 */
+        .moving-yao-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--color-divider);
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-ink);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--color-divider);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title .icon {
+            color: var(--color-copper);
+        }
+
+        .moving-yao-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .moving-yao-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.4rem 0.75rem;
+            background: rgba(139, 69, 19, 0.1);
+            border: 1px solid var(--color-ochre);
+            border-radius: 20px;
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            color: var(--color-ochre);
+        }
+
+        .no-moving-yao {
+            color: var(--color-light-ink);
+            font-style: italic;
+        }
+
+        /* 卦辞区块 */
+        .guaci-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--color-divider);
+        }
+
+        .guaci-content {
+            margin-bottom: 1.5rem;
+        }
+
+        .guaci-original {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--color-ink);
+            margin-bottom: 0.75rem;
+            padding-left: 1rem;
+            border-left: 3px solid var(--color-copper);
+            line-height: 1.8;
+        }
+
+        .guaci-modern {
+            color: var(--color-text);
+            line-height: 1.8;
+        }
+
+        .guaci-philosophy {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(212, 165, 116, 0.08), rgba(139, 69, 19, 0.05));
+            border-radius: 8px;
+            font-style: italic;
+            color: var(--color-light-ink);
+            line-height: 1.8;
+        }
+
+        /* 爻辞区块 */
+        .yao-list-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--color-divider);
+        }
+
+        .yao-item {
+            padding: 1rem 0;
+            border-bottom: 1px dashed var(--color-divider);
+        }
+
+        .yao-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .yao-item:first-child {
+            padding-top: 0;
+        }
+
+        .yao-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .yao-title {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--color-copper);
+        }
+
+        .yao-moving-badge {
+            font-size: 0.75rem;
+            padding: 0.15rem 0.5rem;
+            background: var(--color-ochre);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .yao-original {
+            font-family: var(--font-serif);
+            color: var(--color-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .yao-modern {
+            font-size: 0.9rem;
+            color: var(--color-light-ink);
+        }
+
+        /* 用九/用六区块 */
+        .yong-section {
+            background: linear-gradient(135deg, rgba(212, 165, 116, 0.1), rgba(139, 69, 19, 0.05));
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--color-copper);
+        }
+
+        .yong-title {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-copper);
+            margin-bottom: 0.75rem;
+        }
+
+        .yong-original {
+            font-family: var(--font-serif);
+            color: var(--color-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .yong-modern {
+            font-size: 0.9rem;
+            color: var(--color-text);
+        }
+
+        /* 用户问题回显 */
+        .user-question-section {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--color-divider);
+        }
+
+        .user-question-label {
+            font-size: 0.8rem;
+            color: var(--color-light-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .user-question-text {
+            font-family: var(--font-sans);
+            color: var(--color-text);
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* AI总结区块 */
+        .ai-summary-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--color-divider);
+        }
+
+        #ai-summary-block {
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(212, 165, 116, 0.08), rgba(139, 69, 19, 0.03));
+            border-radius: 8px;
+            min-height: 80px;
+        }
+
+        #ai-summary-block h4 {
+            font-family: var(--font-serif);
+            color: var(--color-copper);
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        #ai-summary-block p {
+            color: var(--color-text);
+            line-height: 1.8;
+        }
+
+        #ai-full-summary-block {
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.05), rgba(212, 165, 116, 0.05));
+            border-radius: 8px;
+            min-height: 100px;
+            margin-top: 1rem;
+        }
+
+        #ai-full-summary-block h4 {
+            font-family: var(--font-serif);
+            color: var(--color-ochre);
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        #ai-full-summary-block p {
+            color: var(--color-text);
+            line-height: 1.8;
+        }
+
+        .ai-placeholder {
+            color: var(--color-light-ink);
+            font-style: italic;
+        }
+
+        .ai-spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--color-divider);
+            border-top-color: var(--color-copper, #b8860b);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .ai-content {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: var(--color-ink, #333);
+            font-size: 0.95rem;
+        }
+        .ai-content p {
+            margin: 0.6rem 0;
+        }
+
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 1.5rem;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .hexagram-display-section {
+                grid-template-columns: 1fr;
+            }
+
+            .hexagram-symbol {
+                font-size: 4rem;
+            }
+
+            .result-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="result-page">
+        <!-- 顶部标题 -->
+        <header class="result-header">
+            <h1>演算结果</h1>
+            <p class="subtitle">大衍筮法 · 蓍草推演</p>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="result-content">
+            <!-- 卦象展示区 -->
+            <section class="hexagram-display-section">
+                <!-- 本卦 -->
+                <div class="hexagram-card ben-gua">
+                    <div class="hexagram-card-label">本卦</div>
+                    <div class="ben-symbol-wrapper" id="benSymbolWrapper">
+                        <div class="hexagram-symbol" id="benSymbol">—</div>
+                    </div>
+                    <div class="hexagram-name" id="benName">—</div>
+                    <div class="hexagram-detail" id="benIndex">第 — 卦</div>
+                    <div class="hexagram-inner-outer" id="benInnerOuter">
+                        <span>内卦：—</span>
+                        <span>外卦：—</span>
+                    </div>
+                    <!-- 爻画 -->
+                    <div class="yao-graphics" id="benYaoGraphics"></div>
+                </div>
+
+                <!-- 变卦 -->
+                <div class="hexagram-card bian-gua">
+                    <div class="hexagram-card-label">变卦</div>
+                    <div class="hexagram-symbol" id="bianSymbol">—</div>
+                    <div class="hexagram-name" id="bianName">—</div>
+                    <div class="hexagram-detail" id="bianIndex">第 — 卦</div>
+                    <div class="hexagram-inner-outer" id="bianInnerOuter">
+                        <span>内卦：—</span>
+                        <span>外卦：—</span>
+                    </div>
+                    <!-- 爻画 -->
+                    <div class="yao-graphics" id="bianYaoGraphics"></div>
+                </div>
+            </section>
+
+            <!-- 动爻列表 -->
+            <section class="moving-yao-section">
+                <h2 class="section-title">
+                    <span class="icon">☰</span>
+                    动爻列表
+                </h2>
+                <div class="moving-yao-list" id="movingYaoList">
+                    <!-- 动态填充 -->
+                </div>
+            </section>
+
+            <!-- 卦辞区块 -->
+            <section class="guaci-section" id="guaciSection">
+                <h2 class="section-title">
+                    <span class="icon">☰</span>
+                    本卦卦辞
+                </h2>
+                <div class="guaci-content">
+                    <div class="guaci-original" id="guaciOriginal">—</div>
+                    <div class="guaci-modern" id="guaciModern">—</div>
+                </div>
+                <div class="guaci-philosophy" id="guaciPhilosophy">—</div>
+            </section>
+
+            <!-- 爻辞区块 -->
+            <section class="yao-list-section" id="yaoListSection">
+                <h2 class="section-title">
+                    <span class="icon">☰</span>
+                    六爻详解
+                </h2>
+                <div id="yaoItemsContainer">
+                    <!-- 动态填充 -->
+                </div>
+            </section>
+
+            <!-- 用九/用六区块 -->
+            <section class="yong-section" id="yongSection" style="display: none;">
+                <h3 class="yong-title" id="yongTitle">—</h3>
+                <div class="yong-original" id="yongOriginal">—</div>
+                <div class="yong-modern" id="yongModern">—</div>
+            </section>
+
+            <!-- 用户问题回显 -->
+            <section class="user-question-section" id="userQuestionSection" style="display: none;">
+                <div class="user-question-label">您的问题 / 处境</div>
+                <div class="user-question-text" id="userQuestionText"></div>
+            </section>
+
+            <!-- AI解读框 1：卦象解读（本卦+变卦综合） -->
+            <section class="ai-summary-section">
+                <div id="ai-summary-block">
+                    <h4>卦象解读</h4>
+                    <div class="ai-content">
+                        <p class="ai-placeholder"><span class="ai-spinner"></span>正在解读卦象...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI解读框 2：结合用户情况（仅在 userQuestion 不为空时显示） -->
+            <section class="ai-summary-section" id="ai-full-summary-section" style="display: none;">
+                <div id="ai-full-summary-block">
+                    <h4>结合你的情况</h4>
+                    <div class="ai-content">
+                        <p class="ai-placeholder"><span class="ai-spinner"></span>正在结合你的情况生成解读...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 操作按钮 -->
+            <div class="action-buttons">
+                <button class="btn" onclick="clearAICache(); localStorage.removeItem('divinationResult'); window.location.href='divination.html'">重新演算</button>
+                <button class="btn btn-secondary" onclick="clearAICache(); localStorage.removeItem('divinationResult'); window.location.href='main.html'">返回首页</button>
+            </div>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">开篇</a></li>
+                <li><a href="main.html" class="nav-link">演算</a></li>
+                <li><a href="bagua.html" class="nav-link">八卦</a></li>
+                <li><a href="hexagrams.html" class="nav-link">六十四卦</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <script src="assets/scripts/hexagramsDB.js"></script>
+    <script>
+        // ===== 30 分钟超时保护：超时则清除数据跳转开篇页 =====
+        (function resultIdleGuard() {
+            var last = parseInt(localStorage.getItem('lastActivityTime') || '0', 10);
+            if (last && (Date.now() - last) > 30 * 60 * 1000) {
+                localStorage.removeItem('divinationResult');
+                localStorage.removeItem('aiInterpretationCache');
+                window.location.href = 'index.html';
+                return;
+            }
+            // 刷新结果页时也更新活动时间
+            localStorage.setItem('lastActivityTime', Date.now());
+        })();
+
+        // 页面加载时获取演算结果并渲染
+        document.addEventListener('DOMContentLoaded', function() {
+            renderResult();
+        });
+
+        function renderResult() {
+            // 从localStorage获取演算结果
+            const resultData = localStorage.getItem('divinationResult');
+
+            if (!resultData) {
+                // 无演算结果，跳转回主页面
+                alert('无演算结果，请先进行蓍草演算');
+                window.location.href = 'main.html';
+                return;
+            }
+
+            const result = JSON.parse(resultData);
+            let benBinary = result.benBinary;
+            let bianBinary = result.bianBinary;
+            const yaoValues = result.yaoValues;
+            let movingYaoIndices = result.movingYaoIndices || [];
+            const userQuestion = result.userQuestion || (localStorage.getItem('userQuestion') || '');
+
+            console.log('========== 结果页面渲染调试 ==========');
+            console.log('yaoValues (从下到上):', yaoValues);
+            console.log('movingYaoIndices:', movingYaoIndices);
+            console.log('benBinary (raw):', JSON.stringify(benBinary));
+            console.log('bianBinary (raw):', JSON.stringify(bianBinary));
+
+            // ===== 变卦 binary 兜底校验 =====
+            // 防止缓存脏数据导致变卦错误：以本卦和动爻重新独立计算
+            // 规则：bianBinary[i] = (i ∈ movingYaoIndices) ? (1 - benBinary[i]) : benBinary[i]
+            if (Array.isArray(benBinary) && benBinary.length === 6) {
+                const expectedBian = benBinary.slice();
+                let calcMovingIndices = movingYaoIndices.filter(i => i >= 0 && i < 6);
+                calcMovingIndices.forEach(idx => {
+                    expectedBian[idx] = expectedBian[idx] === 1 ? 0 : 1;
+                });
+                const matches = JSON.stringify(expectedBian) === JSON.stringify(bianBinary || []);
+                if (!matches) {
+                    console.warn('⚠️ sessionStorage 中变卦与本卦+动爻推算不一致，使用脚本兜底重算');
+                    console.warn('   会话脏数据:', JSON.stringify(bianBinary), '→ 修正为:', JSON.stringify(expectedBian));
+                    bianBinary = expectedBian;
+                }
+                // 同步纠正 movingYaoIndices，去掉越界下标
+                movingYaoIndices = calcMovingIndices;
+            }
+
+            // 通过binary数组匹配卦对象
+            const benHexagram = getHexagramByBinary(benBinary);
+            const bianHexagram = getHexagramByBinary(bianBinary);
+
+            console.log('本卦:', benHexagram ? benHexagram.name : '未找到');
+            console.log('变卦:', bianHexagram ? bianHexagram.name : '未找到');
+
+            if (!benHexagram) {
+                console.error('未找到匹配的本卦:', benBinary);
+                return;
+            }
+
+            // 渲染本卦
+            renderHexagramCard('ben', benHexagram, yaoValues, movingYaoIndices, benBinary);
+
+            // 渲染变卦（如有不同）
+            if (bianHexagram) {
+                // 变卦的 yaoValues 推导：复制本卦，动爻翻转（6↔9、7↔8）
+                const bianYaoValues = yaoValues ? yaoValues.slice() : [];
+                movingYaoIndices.forEach(idx => {
+                    if (bianYaoValues[idx] !== undefined) {
+                        bianYaoValues[idx] = (bianYaoValues[idx] === 6 ? 9 :
+                                              bianYaoValues[idx] === 9 ? 6 :
+                                              bianYaoValues[idx] === 7 ? 8 : 7);
+                    }
+                });
+                renderHexagramCard('bian', bianHexagram, bianYaoValues, [], bianBinary);
+            }
+
+            // 渲染动爻列表
+            renderMovingYaoList(movingYaoIndices, yaoValues, benHexagram, benBinary);
+
+            // 渲染卦辞
+            renderGuaci(benHexagram);
+
+            // 渲染爻辞
+            renderYaoList(benHexagram, movingYaoIndices);
+
+            // 渲染用九/用六
+            renderYong(benHexagram, bianHexagram, yaoValues);
+
+            // 渲染用户问题
+            if (userQuestion) {
+                document.getElementById('userQuestionSection').style.display = 'block';
+                document.getElementById('userQuestionText').textContent = userQuestion;
+            }
+
+            // 向外暴露数据供AI接口调用
+            window.divinationResultData = {
+                benHexagram: benHexagram,
+                bianHexagram: bianHexagram,
+                movingYaoIndices: movingYaoIndices,
+                yaoValues: yaoValues,
+                userQuestion: userQuestion
+            };
+
+            // 触发自定义事件，通知外部可以调用AI
+            window.dispatchEvent(new CustomEvent('divinationResultReady', {
+                detail: window.divinationResultData
+            }));
+
+            // ===== 调用本地后端代理生成AI解读 =====
+            fetchAndRenderInterpretations({
+                benGuaName: benHexagram ? benHexagram.name : '',
+                bianGuaName: bianHexagram ? bianHexagram.name : '',
+                benBinary: benBinary,
+                bianBinary: bianBinary,
+                movingYaoIndices: movingYaoIndices,
+                yaoValues: yaoValues,
+                userQuestion: userQuestion
+            });
+        }
+
+        const AI_CACHE_KEY = 'aiInterpretationCache';
+
+        // 从缓存读取（返回 null 表示无有效缓存）
+        function getFromCache(benBinary, bianBinary, userQuestion) {
+            try {
+                const raw = localStorage.getItem(AI_CACHE_KEY);
+                if (!raw) return null;
+                const cache = JSON.parse(raw);
+
+                // 卦象标识不一致 → 失效
+                const cacheKey = (cache.benBinary || []).join('') + (cache.bianBinary || []).join('');
+                const curKey = (benBinary || []).join('') + (bianBinary || []).join('');
+                if (cacheKey !== curKey) return null;
+
+                // 超过24小时 → 过期
+                const age = Date.now() - (cache.timestamp || 0);
+                if (age > 24 * 60 * 60 * 1000) return null;
+
+                // userQuestion 必须完全一致（有/无都算一致）
+                if ((cache.userQuestion || '') !== (userQuestion || '')) return null;
+
+                return cache;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function saveToCache(benBinary, bianBinary, userQuestion, general, personal) {
+            try {
+                localStorage.setItem(AI_CACHE_KEY, JSON.stringify({
+                    benBinary: benBinary,
+                    bianBinary: bianBinary,
+                    userQuestion: userQuestion || '',
+                    generalInterpretation: general || '',
+                    personalInterpretation: personal || '',
+                    timestamp: Date.now()
+                }));
+            } catch (_) {}
+        }
+
+        function clearAICache() {
+            localStorage.removeItem(AI_CACHE_KEY);
+        }
+
+        // ===== 每日AI调用次数限制 =====
+        const AI_DAILY_LIMIT = 5;
+
+        function getTodayStr() {
+            const d = new Date();
+            return d.getFullYear() + '-' +
+                String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                String(d.getDate()).padStart(2, '0');
+        }
+
+        // 检查并消耗每日额度。返回 true = 可以调用，false = 已用完
+        function consumeAICall() {
+            const today = getTodayStr();
+            const storedDate = localStorage.getItem('aiCallDate') || '';
+            const storedCount = parseInt(localStorage.getItem('aiCallCount') || '0', 10);
+
+            // 新的一天，重置计数
+            if (storedDate !== today) {
+                localStorage.setItem('aiCallDate', today);
+                localStorage.setItem('aiCallCount', '0');
+                return true;
+            }
+
+            if (storedCount >= AI_DAILY_LIMIT) {
+                return false;
+            }
+
+            localStorage.setItem('aiCallCount', String(storedCount + 1));
+            return true;
+        }
+
+        // 隐藏管理员重置：连续点击"演算结果"标题5次清除限额
+        (function setupAdminReset() {
+            let clickCount = 0;
+            let clickTimer = null;
+            const h1 = document.querySelector('.result-header h1');
+            if (!h1) return;
+            h1.style.cursor = 'pointer';
+            h1.addEventListener('click', function() {
+                clickCount++;
+                clearTimeout(clickTimer);
+                clickTimer = setTimeout(function() { clickCount = 0; }, 800);
+                if (clickCount >= 5) {
+                    localStorage.removeItem('aiCallCount');
+                    localStorage.removeItem('aiCallDate');
+                    clickCount = 0;
+                }
+            });
+        })();
+
+        // ===== AI解读调用 =====
+        async function fetchAndRenderInterpretations(data) {
+            const block1 = document.getElementById('ai-summary-block');
+            const block2Section = document.getElementById('ai-full-summary-section');
+            const block2 = document.getElementById('ai-full-summary-block');
+            const hasUserQuestion = data.userQuestion && data.userQuestion.trim();
+
+            const UNAVAILABLE_MSG = 'AI解读暂时不可用，请稍后再试。卦象、爻辞和动爻分析仍可正常查看。';
+
+            // 尝试从缓存读取
+            const cache = getFromCache(data.benBinary, data.bianBinary, data.userQuestion);
+
+            if (cache) {
+                console.log('✅ AI解读命中缓存，直接显示');
+                block1.querySelector('.ai-content').innerHTML = formatAI(cache.generalInterpretation);
+                if (hasUserQuestion && cache.personalInterpretation) {
+                    block2Section.style.display = 'block';
+                    block2.querySelector('.ai-content').innerHTML = formatAI(cache.personalInterpretation);
+                } else {
+                    block2Section.style.display = 'none';
+                }
+                return;
+            }
+
+            // 检查每日调用次数
+            if (!consumeAICall()) {
+                block1.querySelector('.ai-content').innerHTML =
+                    '<p class="ai-placeholder">' + UNAVAILABLE_MSG + '</p>';
+                if (hasUserQuestion) {
+                    block2Section.style.display = 'block';
+                    block2.querySelector('.ai-content').innerHTML =
+                        '<p class="ai-placeholder">' + UNAVAILABLE_MSG + '</p>';
+                } else {
+                    block2Section.style.display = 'none';
+                }
+                return;
+            }
+
+            // 缓存未命中，正常调用AI
+            let generalResult = '';
+            let personalResult = '';
+            let anySucceeded = false;
+
+            try {
+                const interp1 = await getInterpretation({ ...data, userQuestion: '' });
+                generalResult = interp1;
+                anySucceeded = true;
+                block1.querySelector('.ai-content').innerHTML = formatAI(interp1);
+            } catch (err) {
+                console.error('卦象解读失败:', err);
+                block1.querySelector('.ai-content').innerHTML =
+                    '<p class="ai-placeholder">' + UNAVAILABLE_MSG + '</p>';
+            }
+
+            if (hasUserQuestion) {
+                block2Section.style.display = 'block';
+                try {
+                    const interp2 = await getInterpretation({ ...data, userQuestion: data.userQuestion });
+                    personalResult = interp2;
+                    anySucceeded = true;
+                    block2.querySelector('.ai-content').innerHTML = formatAI(interp2);
+                } catch (err) {
+                    console.error('结合用户情况解读失败:', err);
+                    block2.querySelector('.ai-content').innerHTML =
+                        '<p class="ai-placeholder">' + UNAVAILABLE_MSG + '</p>';
+                }
+            } else {
+                block2Section.style.display = 'none';
+            }
+
+            // 仅在至少有一个成功时才写缓存
+            if (anySucceeded) {
+                saveToCache(data.benBinary, data.bianBinary, data.userQuestion, generalResult, personalResult);
+            }
+        }
+
+        async function getInterpretation(payload) {
+            const res = await fetch('http://localhost:3000/api/interpret', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+                throw new Error('HTTP ' + res.status);
+            }
+            const data = await res.json();
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            return data.interpretation;
+        }
+
+        // 把AI回复的纯文本渲染成多个段落
+        function cleanMarkdown(text) {
+            return text
+                .replace(/^#{1,6}\s*/gm, '')          // 去掉 # 标题
+                .replace(/\*\*(.*?)\*\*/g, '$1')       // 去掉 **加粗**
+                .replace(/\*(.*?)\*/g, '$1')           // 去掉 *斜体*
+                .replace(/^[-*+]\s+/gm, '')            // 去掉 - 列表符号
+                .replace(/^>\s*/gm, '')                // 去掉 > 引用
+                .replace(/---+/g, '')                  // 去掉 --- 分隔线
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // 去掉链接，保留文字
+                .trim();
+        }
+
+        function formatAI(text) {
+            if (!text) return '<p class="ai-placeholder">（解读为空）</p>';
+            const cleaned = cleanMarkdown(text);
+            return cleaned.split(/\n+/).filter(s => s.trim()).map(p => '<p>' + escapeHtml(p) + '</p>').join('');
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[c]);
+        }
+
+        function renderHexagramCard(prefix, hexagram, yaoValues, movingYaoIndices, binary) {
+            document.getElementById(prefix + 'Name').textContent = hexagram.name;
+            document.getElementById(prefix + 'Index').textContent = '第 ' + hexagram.index + ' 卦';
+            document.getElementById(prefix + 'InnerOuter').innerHTML =
+                '<span>内卦：' + (hexagram.innerGua || '—') + '</span>' +
+                '<span>外卦：' + (hexagram.outerGua || '—') + '</span>';
+
+            // ========== ① 大卦象（不区分动爻，全部黑色普通样式）==========
+            // 本卦：左侧附加爻位名称（变卦不附加）
+            const symbolContainer = document.getElementById(prefix + 'Symbol');
+            symbolContainer.innerHTML = '';
+
+            // 本卦爻位名数组（从下到上：index 0=初爻，5=上爻）
+            const yaoTitleYang = ['初九', '九二', '九三', '九四', '九五', '上九'];
+            const yaoTitleYin  = ['初六', '六二', '六三', '六四', '六五', '上六'];
+
+            if (prefix === 'ben') {
+                // 本卦：先建立爻位名称列（顺序要和大卦象视觉顺序一致，故 i=5→0）
+                const posCol = document.createElement('div');
+                posCol.className = 'yao-position-col';
+                for (let i = 5; i >= 0; i--) {
+                    const label = document.createElement('div');
+                    label.className = 'yao-position-label';
+                    label.textContent = binary[i] === 1 ? yaoTitleYang[i] : yaoTitleYin[i];
+                    posCol.appendChild(label);
+                }
+                const wrapper = document.getElementById('benSymbolWrapper');
+                wrapper.insertBefore(posCol, symbolContainer);
+            }
+
+            for (let i = 5; i >= 0; i--) {
+                const yao = document.createElement('div');
+                yao.className = 'big-yao';
+                const isYang = binary[i] === 1;
+                const line = document.createElement('div');
+                line.className = 'line ' + (isYang ? 'yang' : 'yin');
+                yao.appendChild(line);
+                symbolContainer.appendChild(yao);
+            }
+
+            // ========== ② 小卦象（区分动爻 + 每爻标注 6/7/8/9，固定结构确保对齐）==========
+            const yaoGraphicsContainer = document.getElementById(prefix + 'YaoGraphics');
+            yaoGraphicsContainer.innerHTML = '';
+
+            for (let i = 5; i >= 0; i--) {
+                const yaoGraphic = document.createElement('div');
+                yaoGraphic.className = 'yao-graphic';
+
+                const isYang = binary[i] === 1;
+                const isMoving = movingYaoIndices.includes(i);
+                if (isMoving) yaoGraphic.classList.add('moving');
+
+                // ① "动"字标签（静爻 visibility:hidden 占位）
+                const label = document.createElement('span');
+                label.className = 'yao-label';
+                label.textContent = isMoving ? '动' : '';
+                yaoGraphic.appendChild(label);
+
+                // ② 爻线（固定宽度 80px，确保所有爻线左对齐）
+                const line = document.createElement('div');
+                line.className = 'line ' + (isYang ? 'yang' : 'yin');
+                yaoGraphic.appendChild(line);
+
+                // ③ 爻值数字标签（6/7/8/9）
+                if (yaoValues && yaoValues[i] !== undefined && yaoValues[i] !== null) {
+                    const valLabel = document.createElement('span');
+                    valLabel.className = 'yao-value-label';
+                    valLabel.textContent = yaoValues[i];
+                    yaoGraphic.appendChild(valLabel);
+                }
+
+                yaoGraphicsContainer.appendChild(yaoGraphic);
+            }
+        }
+
+        function renderMovingYaoList(movingYaoIndices, yaoValues, hexagram, benBinary) {
+            const container = document.getElementById('movingYaoList');
+            container.innerHTML = '';
+
+            if (movingYaoIndices.length === 0) {
+                container.innerHTML = '<span class="no-moving-yao">无动爻（静卦）</span>';
+                return;
+            }
+
+            const yaoTitles = ['初', '二', '三', '四', '五', '上'];
+
+            movingYaoIndices.forEach(index => {
+                const tag = document.createElement('span');
+                tag.className = 'moving-yao-tag';
+
+                // 优先用 DB 里的 yao.title，否则根据 binary 推算阳/阴爻名
+                let yaoTitle;
+                if (hexagram.yaos && hexagram.yaos[index] && hexagram.yaos[index].title) {
+                    yaoTitle = hexagram.yaos[index].title;
+                } else {
+                    let isYang;
+                    if (benBinary) {
+                        isYang = benBinary[index] === 1;
+                    } else if (yaoValues) {
+                        isYang = yaoValues[index] === 1;
+                    } else {
+                        isYang = true;
+                    }
+                    const prefix9or6 = isYang ? '九' : '六';
+                    yaoTitle = yaoTitles[index] === '初'
+                        ? '初' + prefix9or6
+                        : prefix9or6 + yaoTitles[index];
+                }
+
+                tag.textContent = yaoTitle;
+                container.appendChild(tag);
+            });
+        }
+
+        function renderGuaci(hexagram) {
+            if (hexagram.guaci) {
+                document.getElementById('guaciOriginal').textContent = hexagram.guaci.original || '—';
+                document.getElementById('guaciModern').textContent = hexagram.guaci.modern || '—';
+            }
+            document.getElementById('guaciPhilosophy').textContent = hexagram.philosophy || '—';
+        }
+
+        function renderYaoList(hexagram, movingYaoIndices) {
+            const container = document.getElementById('yaoItemsContainer');
+            container.innerHTML = '';
+
+            if (!hexagram.yaos || !hexagram.yaos.length) {
+                container.innerHTML = '<p class="no-moving-yao">爻辞数据待填充</p>';
+                return;
+            }
+
+            // 爻位顺序：position 1-6 对应 初爻→上爻
+            hexagram.yaos.forEach(yao => {
+                const yaoItem = document.createElement('div');
+                yaoItem.className = 'yao-item';
+                
+                const isMoving = movingYaoIndices.includes(yao.position - 1);
+                
+                yaoItem.innerHTML = 
+                    '<div class="yao-header">' +
+                        '<span class="yao-title">' + yao.title + '</span>' +
+                        (isMoving ? '<span class="yao-moving-badge">动</span>' : '') +
+                    '</div>' +
+                    '<div class="yao-original">' + yao.original + '</div>' +
+                    '<div class="yao-modern">' + yao.modern + '</div>';
+                
+                container.appendChild(yaoItem);
+            });
+        }
+
+        function renderYong(benHexagram, bianHexagram, yaoValues) {
+            const yongSection = document.getElementById('yongSection');
+            
+            // 判断是否需要显示用九/用六
+            // 乾卦（六爻全阳）用九，坤卦（六爻全阴）用六
+            const isAllYang = yaoValues && yaoValues.every(v => v === 7 || v === 9);
+            const isAllYin = yaoValues && yaoValues.every(v => v === 6 || v === 8);
+            
+            if (isAllYang && benHexagram.yongJiu) {
+                yongSection.style.display = 'block';
+                document.getElementById('yongTitle').textContent = '用九';
+                document.getElementById('yongOriginal').textContent = benHexagram.yongJiu.original || '—';
+                document.getElementById('yongModern').textContent = benHexagram.yongJiu.modern || '—';
+            } else if (isAllYin && benHexagram.yongLiu) {
+                yongSection.style.display = 'block';
+                document.getElementById('yongTitle').textContent = '用六';
+                document.getElementById('yongOriginal').textContent = benHexagram.yongLiu.original || '—';
+                document.getElementById('yongModern').textContent = benHexagram.yongLiu.modern || '—';
+            } else {
+                yongSection.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

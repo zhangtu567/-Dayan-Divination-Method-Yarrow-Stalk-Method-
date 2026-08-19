@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>周易科普 · 大衍筮法模拟工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/main.css">
+    <style>
+        /* 开篇页专属样式 */
+        .intro-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-content {
+            max-width: 720px;
+            text-align: center;
+            animation: fadeInUp 1.2s ease-out;
+            padding: 3rem 2rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .intro-text {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            line-height: 2.4;
+            color: var(--color-ink);
+            letter-spacing: 0.05em;
+        }
+
+        .intro-text p {
+            margin-bottom: 1.8em;
+            text-indent: 2em;
+        }
+
+        .intro-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .intro-hint {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            color: var(--color-light-ink);
+            opacity: 0;
+            animation: fadeInHint 1s ease-out 2s forwards, pulse 2s ease-in-out 2s infinite;
+        }
+
+        @keyframes fadeInHint {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 背景装饰 */
+        .intro-decor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .intro-decor::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(212, 165, 116, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(212, 165, 116, 0.05) 0%, transparent 50%);
+        }
+
+        /* 顶部装饰线 */
+        .top-line {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--color-copper), transparent);
+            opacity: 0.6;
+        }
+
+        /* 底部装饰线 */
+        .bottom-line {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--color-copper), transparent);
+            opacity: 0.6;
+        }
+
+        /* 角落装饰 */
+        .corner-decor {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            opacity: 0.15;
+        }
+
+        .corner-decor.top-left {
+            top: 20px;
+            left: 20px;
+            border-top: 1px solid var(--color-copper);
+            border-left: 1px solid var(--color-copper);
+        }
+
+        .corner-decor.top-right {
+            top: 20px;
+            right: 20px;
+            border-top: 1px solid var(--color-copper);
+            border-right: 1px solid var(--color-copper);
+        }
+
+        .corner-decor.bottom-left {
+            bottom: 70px;
+            left: 20px;
+            border-bottom: 1px solid var(--color-copper);
+            border-left: 1px solid var(--color-copper);
+        }
+
+        .corner-decor.bottom-right {
+            bottom: 70px;
+            right: 20px;
+            border-bottom: 1px solid var(--color-copper);
+            border-right: 1px solid var(--color-copper);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .intro-text {
+                font-size: 1.05rem;
+                line-height: 2.2;
+            }
+
+            .intro-content {
+                padding: 2rem 1rem;
+            }
+
+            .intro-hint {
+                bottom: 70px;
+            }
+
+            .corner-decor {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="intro-decor"></div>
+    
+    <!-- 顶部装饰线 -->
+    <div class="top-line"></div>
+    
+    <!-- 底部装饰线 -->
+    <div class="bottom-line"></div>
+    
+    <!-- 角落装饰 -->
+    <div class="corner-decor top-left"></div>
+    <div class="corner-decor top-right"></div>
+    <div class="corner-decor bottom-left"></div>
+    <div class="corner-decor bottom-right"></div>
+
+    <!-- 主内容区域 -->
+    <main class="intro-page" id="introPage">
+        <article class="intro-content">
+            <div class="intro-text">
+                <p>许多人谈及《周易》，最先想到卜筮算命、预判祸福。</p>
+                
+                <p>剥离后世叠加的民俗迷信，便能窥见它原本的模样：诞生于上古，融汇数理推演、天地观察与处世哲思的思想体系。</p>
+                
+                <p>大衍筮法常被视作占卜之术，实则是一套严密的运算体系。分二、挂一、揲四、归奇，步骤法度分明，能够拆解推演，甚至可用程序重现。</p>
+                
+                <p>古人何以创设这套演算方式？先秦先民相信，四时运转、万物生息与人世变迁共享同一套规律，天道人事道理相通。于是以蓍草推演模拟阴阳消长，将世间百态归纳为六十四种情境模型，即是六十四卦。</p>
+                
+                <p>蓍草无法预断宿命，卦象亦不能敲定吉凶。</p>
+                
+                <p>它真正的意义，是留存两千余年的思维范式。当人陷于抉择、困顿与迷惘，便可依托卦爻蕴含的古老智慧审视自身处境，明晰当下所处阶段，权衡得失，斟酌进退取舍。</p>
+            </div>
+        </article>
+        
+        <div class="intro-hint">点击任意处进入</div>
+    </main>
+
+    <script>
+        // 开篇页交互：点击任意处跳转
+        document.getElementById('introPage').addEventListener('click', function() {
+            localStorage.setItem('lastActivityTime', Date.now());
+            window.location.href = 'main.html';
+        });
+
+        // 键盘支持
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+                localStorage.setItem('lastActivityTime', Date.now());
+                window.location.href = 'main.html';
+            }
+        });
+    </script>
+</body>
+</html>

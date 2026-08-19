@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大衍筮法 · 蓍草演算</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/main.css">
+    <style>
+        .divination-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 70px;
+        }
+
+        /* 顶部状态栏 */
+        .status-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-bottom: 1px solid var(--color-divider);
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .status-label {
+            font-size: 0.75rem;
+            color: var(--color-light-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .status-value {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-ink);
+        }
+
+        .status-value.highlight {
+            color: var(--color-copper);
+        }
+
+        /* 主内容区 */
+        .divination-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        /* 进度指示 */
+        .progress-section {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .progress-title {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--color-ink);
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--color-divider);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-copper), var(--color-ochre));
+            transition: width 0.3s ease;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--color-light-ink);
+        }
+
+        /* 演算区域 */
+        .operation-area {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--color-divider);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+        }
+        .operation-area .instruction {
+            flex-shrink: 0;
+        }
+        .operation-area .click-prompt,
+        .operation-area .drag-prompt {
+            flex-shrink: 0;
+        }
+
+        .operation-title {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-ink);
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-divider);
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            background: var(--color-copper);
+            transform: scale(1.2);
+        }
+
+        .step-dot.completed {
+            background: var(--color-ink);
+        }
+
+        /* 蓍草容器 */
+        .shi-cao-area {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .shi-cao-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* 开篇介绍层 */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--color-bg, #f5f0e8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+
+        #intro-overlay h1 {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            color: var(--color-ink, #333);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.3em;
+        }
+
+        #intro-overlay p {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-light-ink, #666);
+            max-width: 500px;
+            text-align: center;
+            line-height: 2;
+            margin-bottom: 3rem;
+        }
+
+        #intro-overlay p:last-of-type {
+            font-size: 0.9rem;
+            color: var(--color-copper, #b8860b);
+            margin-bottom: 0;
+        }
+
+        /* 蓍草视觉样式 */
+        .shi-cao {
+            width: 5px;
+            border-radius: 2px 2px 1px 1px;
+            background: linear-gradient(to bottom, #8fae6b, #6b8a4d, #4a6233);
+            box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease;
+            position: relative;
+        }
+
+        .shi-cao::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 8px;
+            background: linear-gradient(to bottom, #a3c271, #7fa04e);
+            border-radius: 1px;
+        }
+
+        .shi-cao:hover {
+            transform: scale(1.1) rotate(2deg);
+        }
+
+        /* 单独展示区 - 三才之一不用 */
+        .unified-pile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: rgba(212, 165, 116, 0.1);
+            border-radius: 8px;
+            border: 1px solid var(--color-copper);
+        }
+
+        .unified-pile .label {
+            font-size: 0.75rem;
+            color: var(--color-copper);
+            font-family: var(--font-serif);
+        }
+
+        .unified-pile .count {
+            font-size: 1.5rem;
+            color: var(--color-copper);
+            font-weight: 600;
+        }
+
+        /* 归奇区 */
+        .remainder-area {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+            background: rgba(139, 69, 19, 0.05);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .remainder-pile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .remainder-pile .label {
+            font-size: 0.7rem;
+            color: var(--color-light-ink);
+        }
+
+        .remainder-pile .count {
+            font-size: 1.2rem;
+            color: var(--color-ochre);
+            font-weight: 600;
+        }
+
+        /* 操作说明 */
+        .instruction {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--color-ink);
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(212, 165, 116, 0.1), rgba(139, 69, 19, 0.05));
+            border-radius: 8px;
+            line-height: 1.8;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        .instruction.fading {
+            opacity: 0;
+        }
+
+        .instruction strong {
+            color: var(--color-copper);
+        }
+
+        /* 点击提示（蓍草框和说明文字之间） */
+        .click-prompt {
+            text-align: center;
+            font-size: 0.88rem;
+            font-family: var(--font-serif);
+            color: #A67C52;
+            user-select: none;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease, color 0.2s ease;
+            padding: 6px 0 4px;
+        }
+        .click-prompt.visible {
+            opacity: 1;
+        }
+        .click-prompt:hover {
+            color: #8B5A2B;
+        }
+        .click-prompt .hint-part {
+            /* "任意位置点击" 部分 */
+            color: #A67C52;
+        }
+        .click-prompt:hover .arrow {
+            transform: translateX(3px);
+        }
+        .click-prompt .arrow {
+            display: inline-block;
+            margin-left: 0.15em;
+            transition: transform 0.2s ease;
+        }
+
+        /* 拖拽提示（分二阶段） */
+        .drag-prompt {
+            text-align: center;
+            font-size: 0.8rem;
+            font-family: var(--font-serif);
+            color: #999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            padding: 0.1rem 0;
+        }
+        .drag-prompt.visible {
+            opacity: 1;
+        }
+
+        /* 拖拽错误提示（每堆至少4根） */
+        .drag-error {
+            text-align: center;
+            font-size: 0.82rem;
+            font-family: var(--font-serif);
+            color: #c0392b;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 0.1rem 0;
+        }
+        .drag-error.visible {
+            opacity: 1;
+        }
+
+        /* 结果显示区 */
+        .result-display {
+            width: 100%;
+            max-width: 500px;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--color-divider);
+            text-align: center;
+        }
+
+        .result-title {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--color-ink);
+            margin-bottom: 1rem;
+        }
+
+        .yao-line-result {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0.5rem;
+            border-bottom: 1px dashed var(--color-divider);
+        }
+
+        .yao-line-result:last-child {
+            border-bottom: none;
+        }
+
+        .yao-line-result .yao-name {
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            color: var(--color-copper);
+            min-width: 50px;
+        }
+
+        .yao-line-result .yao-value {
+            font-size: 1.5rem;
+        }
+
+        .yao-line-result .yang { color: #1a1a1a; }
+        .yao-line-result .yin { color: #888; }
+        .yao-line-result .moving { 
+            color: var(--color-ochre);
+            font-weight: bold;
+        }
+
+        /* 爻画显示 */
+        .yao-graphics {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .yao-graphic {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .yao-graphic .line {
+            width: 50px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        .yao-graphic .line.yang {
+            background: var(--color-ink);
+        }
+
+        .yao-graphic .line.yin {
+            background: transparent;
+            border: 2px solid var(--color-ink);
+            height: 2px;
+            position: relative;
+        }
+
+        .yao-graphic .line.yin::after {
+            content: '';
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: var(--color-ink);
+            border-radius: 50%;
+        }
+
+        .yao-graphic .line.yin::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: var(--color-ink);
+            border-radius: 50%;
+        }
+
+        .yao-graphic .moving-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--color-ochre);
+            border-radius: 50%;
+        }
+
+        /* 按钮组 */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-skip {
+            padding: 0.5rem 1rem;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            color: var(--color-light-ink);
+            background: transparent;
+            border: 1px solid var(--color-divider);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-skip:hover {
+            color: var(--color-ink);
+            border-color: var(--color-ink);
+        }
+
+        /* 初始演示动画 */
+        .initial-demo {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .initial-50 {
+            margin-bottom: 1.5rem;
+        }
+
+        .initial-50 .label {
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            color: var(--color-light-ink);
+            margin-bottom: 1rem;
+        }
+
+        .initial-1 {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(212, 165, 116, 0.1);
+            border-radius: 8px;
+            border: 1px solid var(--color-copper);
+        }
+
+        .initial-1 .label {
+            font-family: var(--font-serif);
+            font-size: 0.85rem;
+            color: var(--color-copper);
+            margin-bottom: 0.5rem;
+        }
+
+        .initial-1 .symbol {
+            font-size: 2rem;
+            color: var(--color-copper);
+        }
+
+        /* 等待分堆状态 */
+        .waiting-split {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .waiting-split .text {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-ink);
+            margin-bottom: 1rem;
+        }
+
+        .waiting-split .hint {
+            font-size: 0.85rem;
+            color: var(--color-light-ink);
+        }
+
+        /* 动爻标记 */
+        .moving-yao {
+            position: relative;
+        }
+
+        .moving-yao::after {
+            content: '⚋';
+            position: absolute;
+            right: -20px;
+            color: var(--color-ochre);
+            font-size: 0.8rem;
+        }
+
+        /* 处理中状态 */
+        .processing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .processing-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .processing-content {
+            background: white;
+            padding: 2rem 3rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .processing-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-divider);
+            border-top-color: var(--color-copper);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            font-family: var(--font-serif);
+            color: var(--color-ink);
+        }
+
+        /* 完成动画 */
+        .completion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .completion-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .completion-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .completion-symbol {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .completion-name {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            color: var(--color-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .completion-desc {
+            color: var(--color-light-ink);
+            margin-bottom: 2rem;
+        }
+
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .status-bar {
+                padding: 0.75rem 1rem;
+            }
+
+            .status-value {
+                font-size: 1rem;
+            }
+
+            .operation-area {
+                padding: 1rem;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn-skip {
+                width: 100%;
+            }
+        }
+
+        /* 分堆结果显示 - 常驻 */
+        .split-result-display {
+            font-size: 0.9rem;
+            color: var(--color-light-ink, #666);
+            margin-left: 1rem;
+            display: inline-block;
+        }
+
+        /* 第一爻揲四可视化 - 左右堆容器 */
+        .stalk-bundle.splitting {
+            position: relative;
+        }
+
+        .pile-left,
+        .pile-right {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            display: flex;
+            align-items: flex-end;
+            flex-wrap: nowrap;
+            gap: 1px;
+            padding: 0 4px;
+            transition: opacity 0.6s ease;
+        }
+
+        .pile-left {
+            left: 20px;
+            right: 52%;
+            justify-content: flex-start;
+        }
+
+        .pile-right {
+            left: 52%;
+            right: 20px;
+            justify-content: flex-end;
+        }
+
+        .pile-left .stalk,
+        .pile-right .stalk {
+            position: relative !important;
+            left: auto !important;
+            top: auto !important;
+            transition: margin 0.8s ease, background 0.6s ease, box-shadow 0.6s ease, opacity 0.6s ease;
+            margin: 0 1px 0 0;
+            width: 3px;
+        }
+
+        .pile-left .stalk.forth-grouped,
+        .pile-right .stalk.forth-grouped {
+            margin-right: 12px;
+        }
+
+        .stalk.remainder {
+            background: linear-gradient(to bottom, #DAA520, #B8860B) !important;
+            box-shadow: 0 0 8px rgba(218, 165, 32, 0.7) !important;
+        }
+
+        .stalk.fade-out {
+            opacity: 0;
+        }
+
+        /* 揲四文字标签 */
+        .she-si-label {
+            position: absolute;
+            left: 50%;
+            bottom: -42px;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: var(--color-light-ink, #666);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--color-divider, #ddd);
+            white-space: nowrap;
+            font-family: var(--font-serif);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 10;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .she-si-label.show {
+            opacity: 1;
+        }
+
+        /* 蓍草分组 - 揲四可视化 */
+        .stalk-group {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            margin-right: 12px;
+        }
+
+        .stalk-group:last-child {
+            margin-right: 0;
+        }
+
+        .stalk.remainder {
+            background: linear-gradient(to bottom, #DAA520, #B8860B) !important;
+            box-shadow: 0 0 6px rgba(218, 165, 32, 0.6) !important;
+            transition: background 0.6s ease, box-shadow 0.6s ease !important;
+        }
+
+        .stalk.grouped {
+            transition: margin 1.0s ease, transform 1.0s ease, background 0.6s ease, box-shadow 0.6s ease !important;
+        }
+
+        /* 挂一小窗 - 独立成框 */
+        .divination-flex-area {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .gua-yi-panel {
+            width: 80px;
+            min-height: 200px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.8rem;
+            padding: 1rem 0.5rem;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--color-divider, #ddd);
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .gua-yi-panel.visible {
+            display: flex;
+        }
+
+        .gua-yi-title {
+            font-size: 0.85rem;
+            color: var(--color-light-ink, #666);
+            font-family: var(--font-serif);
+        }
+
+        .gua-yi-stalk {
+            width: 4px;
+            height: 80px;
+            background: linear-gradient(to bottom, #6B8E23, #556B2F);
+            border-radius: 2px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gua-yi-stalk.show {
+            opacity: 1;
+        }
+
+        /* 其一不用 - 横放蓍草 */
+        .guaya-pile {
+            transition: opacity 0.5s ease;
+            opacity: 1;
+        }
+        .one-unused-stalk {
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(to right, #6B8E23, #556B2F);
+            border-radius: 2px;
+            margin: 0.5rem auto;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .one-unused-stalk.show {
+            opacity: 1;
+        }
+
+        /* 归奇小框 - 右侧对称，与挂一框完全对齐 */
+        .guiqi-panel {
+            width: 80px;
+            min-height: 200px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.5rem;
+            padding: 1rem 0.5rem;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--color-divider, #ddd);
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .guiqi-panel.visible {
+            display: flex;
+        }
+
+        .guiqi-title {
+            font-size: 0.85rem;
+            color: var(--color-light-ink, #666);
+            font-family: var(--font-serif);
+            white-space: nowrap;
+        }
+
+        /* 归奇框内的蓍草容器 - 横向居中、紧贴排列 */
+        .guiqi-stalks {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 1px;
+            width: 100%;
+            flex-wrap: nowrap;
+        }
+
+        /* 归奇框内蓍草 - 继承父堆 .stalk 样式（金色），归奇后保留在框内 */
+        .guiqi-panel .stalk {
+            position: relative !important;
+            left: auto !important;
+            top: auto !important;
+            bottom: auto !important;
+            flex-shrink: 0;
+        }
+
+        /* 归奇框内计算信息行 */
+        .guiqi-info {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            margin-top: 4px;
+            min-height: 0;
+        }
+        .guiqi-info-row {
+            font-size: 0.72rem;
+            color: var(--color-light-ink, #666);
+            font-family: var(--font-serif);
+            text-align: center;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            line-height: 1.3;
+        }
+        .guiqi-info-row.visible {
+            opacity: 1;
+        }
+        .guiqi-info-row.discard {
+            color: var(--color-accent, #8B4513);
+        }
+        .guiqi-info-row.remaining {
+            color: var(--color-light-ink, #888);
+        }
+        /* 运算过程行：32 ÷ 4 = 8 */
+        .guiqi-div {
+            font-size: 0.70rem;
+            color: var(--color-accent, #9B59B6);
+        }
+        /* 三变完成后的爻值：6/9动爻红色，7/8静爻黑色 */
+        .guiqi-yao-value {
+            font-size: 0.78rem;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+        .guiqi-yao-value.yin-move,
+        .guiqi-yao-value.yang-move {
+            color: #c0392b;
+        }
+        .guiqi-yao-value.yin-static,
+        .guiqi-yao-value.yang-static {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <!-- 开篇介绍层 -->
+    <div id="intro-overlay">
+        <h1>大衍筮法</h1>
+        <p>蓍草五十，其用四十有九。分二以象两，挂一以象三，揲之以四以象四时，归奇于扐以象闰。十八变而成一卦，以通神明之德，以类万物之情。</p>
+        <p>点击任意处进入</p>
+    </div>
+
+    <div class="divination-page">
+        <!-- 顶部状态栏 -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-label">当前爻位</span>
+                <span class="status-value" id="currentYaoPosition">—</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">当前变次</span>
+                <span class="status-value highlight" id="currentChangeNumber">—</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">可用蓍草</span>
+                <span class="status-value" id="availableShiCao">49</span>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <main class="divination-content">
+            <!-- 进度指示 -->
+            <div class="progress-section">
+                <div class="progress-title">
+                    <span id="progressTitle">准备开始演算</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-info">
+                    <span id="progressYao">爻：0/6</span>
+                    <span id="progressChange">变：0/18</span>
+                </div>
+            </div>
+
+            <!-- 演算操作区 - 左侧挂一框 + 中间演算框 + 右侧归奇框 -->
+            <div class="divination-flex-area">
+                <!-- 挂一小窗 - 独立成框（初始空，不预设蓍草） -->
+                <div class="gua-yi-panel" id="guaYiPanel">
+                    <div class="gua-yi-title">挂一</div>
+                </div>
+
+                <div class="operation-area">
+                    <div class="operation-title">蓍草演算</div>
+
+                    <!-- 模式选择面板 -->
+                    <div class="mode-selector" id="modeSelector">
+                        <h3 class="mode-selector-title">请选择演算方式</h3>
+                        <div class="mode-buttons">
+                            <button class="mode-btn" id="btnManualDivination">
+                                <span class="mode-btn-icon">🌿</span>
+                                <span class="mode-btn-title">亲手演算（十八变）</span>
+                                <span class="mode-btn-desc">遵循古法，三变而成一爻</span>
+                            </button>
+                            <button class="mode-btn" id="btnQuickDivination">
+                                <span class="mode-btn-icon">⚡</span>
+                                <span class="mode-btn-title">快速随机算卦</span>
+                                <span class="mode-btn-desc">瞬间生成六爻，即刻得卦</span>
+                            </button>
+                        </div>
+                        <button class="back-to-main-btn" onclick="window.location.href='main.html'">← 返回首页</button>
+                    </div>
+
+                    <!-- 第一变抽一动画 -->
+                    <div class="guaya-pile" id="guayaPile" style="display: none;">
+                        <span class="guaya-pile-label">其一不用（象征太极）</span>
+                        <div class="one-unused-stalk" id="oneUnusedStalk"></div>
+                    </div>
+
+                    <!-- 蓍草捆容器 -->
+                    <div class="stalk-bundle-container" id="stalkBundleContainer" style="display: none;">
+                        <div class="split-result" id="splitResult"></div>
+                        <div class="stalk-bundle" id="stalkBundle">
+                            <div class="split-line" id="splitLine"></div>
+                            <!-- 蓍草将在这里动态生成 -->
+                        </div>
+                        <!-- 余数浮窗 -->
+                        <div class="remainder-popup" id="remainderPopup">
+                            <div class="remainder-popup-row">
+                                <span class="remainder-popup-label">左堆揲四余数</span>
+                                <span class="remainder-popup-value" id="popupLeftRemainder">0</span>
+                            </div>
+                            <div class="remainder-popup-row">
+                                <span class="remainder-popup-label">右堆揲四余数</span>
+                                <span class="remainder-popup-value" id="popupRightRemainder">0</span>
+                            </div>
+                            <div class="remainder-popup-row">
+                                <span class="remainder-popup-label">挂一</span>
+                                <span class="remainder-popup-value highlight">1</span>
+                            </div>
+                            <div class="remainder-popup-row">
+                                <span class="remainder-popup-label">本轮归奇（去掉）</span>
+                                <span class="remainder-popup-value discard" id="popupDiscard">0</span>
+                            </div>
+                            <div class="remainder-popup-row">
+                                <span class="remainder-popup-label">剩余蓍草</span>
+                                <span class="remainder-popup-value remaining" id="popupRemaining">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 点击提示（蓍草框和说明文字之间） -->
+                    <div class="click-prompt" id="clickPrompt"></div>
+
+                    <!-- 拖拽提示（蓍草框和说明文字之间） -->
+                    <div class="drag-prompt" id="dragPrompt"></div>
+                    <div class="drag-error" id="dragError"></div>
+
+                    <!-- 操作说明 -->
+                    <div class="instruction" id="instruction">
+                        请选择演算方式
+                    </div>
+
+                    <!-- 操作按钮（保留开始按钮供手动模式使用） -->
+                    <div class="btn-group" id="btnGroup" style="display: none;">
+                        <button class="btn" id="startSplitBtn">开始演算</button>
+                    </div>
+                </div>
+
+                <!-- 归奇小框 - 右侧对称，与挂一框完全对齐，第一爻时显示 -->
+                <div class="guiqi-panel" id="guiqiPanel" style="display: none;">
+                    <div class="guiqi-title">归奇</div>
+                    <div class="guiqi-stalks" id="guiqiStalks"></div>
+                    <div class="guiqi-info" id="guiqiInfo">
+                        <div class="guiqi-info-row" id="guiqiInfoDiscard"></div>
+                        <div class="guiqi-info-row" id="guiqiInfoRemaining"></div>
+                        <div class="guiqi-info-row guiqi-div" id="guiqiInfoDiv"></div>
+                        <div class="guiqi-info-row guiqi-yao-value" id="guiqiInfoYao"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 已得爻画展示 -->
+            <div class="result-display" id="resultDisplay" style="display: none;">
+                <div class="result-title">已得爻画</div>
+                <div id="yaoLinesDisplay"></div>
+                <div id="split-result-display" class="split-result-display"></div>
+            </div>
+        </main>
+
+        <!-- 处理中遮罩 -->
+        <div class="processing-overlay" id="processingOverlay">
+            <div class="processing-content">
+                <div class="processing-spinner"></div>
+                <div class="processing-text">推演中...</div>
+            </div>
+        </div>
+
+        <!-- Toast 提示 -->
+        <div class="toast" id="toast"></div>
+
+        <!-- 快速随机处理中遮罩 -->
+        <div class="quick-processing" id="quickProcessing">
+            <div class="quick-processing-stalks">
+                <div class="quick-processing-stalk"></div>
+                <div class="quick-processing-stalk"></div>
+                <div class="quick-processing-stalk"></div>
+                <div class="quick-processing-stalk"></div>
+                <div class="quick-processing-stalk"></div>
+            </div>
+            <div class="quick-processing-text">演算中...</div>
+        </div>
+
+        <!-- 完成遮罩 -->
+        <div class="completion-overlay" id="completionOverlay">
+            <div class="completion-content">
+                <div class="completion-symbol" id="completionSymbol"></div>
+                <div class="completion-name" id="completionName"></div>
+                <div class="completion-desc">演算完成</div>
+                <button class="btn" id="viewResultBtn">查看结果</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/scripts/hexagramsDB.js"></script>
+    <script src="assets/scripts/dayan.js"></script>
+    <script>
+        // 开篇介绍层点击关闭
+        document.getElementById('intro-overlay').addEventListener('click', function() {
+            this.style.opacity = '0';
+            setTimeout(() => { this.style.display = 'none'; }, 500);
+        });
+    </script>
+</body>
+</html>

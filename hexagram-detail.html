@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卦象详情</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/main.css">
+    <style>
+        .detail-page {
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        /* 顶部导航栏 */
+        .detail-nav {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-bottom: 1px solid var(--color-divider);
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--color-ink);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-btn:hover {
+            color: var(--color-copper);
+        }
+
+        .page-title {
+            flex: 1;
+            text-align: center;
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-ink);
+        }
+
+        .nav-spacer {
+            width: 60px;
+        }
+
+        /* 主内容 */
+        .detail-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 2rem;
+        }
+
+        /* 卦象头部 */
+        .hexagram-header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(180deg, rgba(212, 165, 116, 0.08) 0%, transparent 100%);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .hexagram-symbol {
+            font-size: 6rem;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .hexagram-name {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            color: var(--color-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .hexagram-index {
+            font-size: 0.9rem;
+            color: var(--color-light-ink);
+            margin-bottom: 1rem;
+        }
+
+        .hexagram-inner-outer {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            font-size: 0.95rem;
+            color: var(--color-text);
+        }
+
+        .hexagram-inner-outer span {
+            padding: 0.25rem 0.75rem;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+        }
+
+        /* 爻画展示 */
+        .yao-graphics {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            margin: 1.5rem auto;
+            max-width: 100px;
+        }
+
+        .yao-graphic {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-direction: column;
+        }
+
+        .yao-graphic .line {
+            width: 80px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        .yao-graphic .line.yang {
+            background: var(--color-ink);
+        }
+
+        .yao-graphic .line.yin {
+            background: transparent;
+            border: 2px solid var(--color-ink);
+            height: 2px;
+            position: relative;
+        }
+
+        .yao-graphic .line.yin::after {
+            content: '';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background: var(--color-ink);
+            border-radius: 50%;
+        }
+
+        .yao-graphic .line.yin::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background: var(--color-ink);
+            border-radius: 50%;
+        }
+
+        .yao-graphic .yao-label {
+            font-size: 0.7rem;
+            color: var(--color-light-ink);
+            margin-top: 2px;
+        }
+
+        /* 内容区块 */
+        .content-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--color-divider);
+            box-shadow: 0 2px 8px var(--color-shadow);
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-ink);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--color-copper);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title .icon {
+            color: var(--color-copper);
+        }
+
+        /* 卦辞 */
+        .guaci-original {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            color: var(--color-ink);
+            margin-bottom: 1rem;
+            padding-left: 1rem;
+            border-left: 3px solid var(--color-copper);
+            line-height: 1.8;
+        }
+
+        .guaci-modern {
+            color: var(--color-text);
+            line-height: 1.8;
+        }
+
+        .guaci-philosophy {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(212, 165, 116, 0.08), rgba(139, 69, 19, 0.05));
+            border-radius: 8px;
+            font-style: italic;
+            color: var(--color-light-ink);
+            line-height: 1.8;
+        }
+
+        /* 爻辞列表 */
+        .yao-item {
+            padding: 1rem 0;
+            border-bottom: 1px dashed var(--color-divider);
+        }
+
+        .yao-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .yao-item:first-child {
+            padding-top: 0;
+        }
+
+        .yao-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .yao-title {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--color-copper);
+        }
+
+        .yao-original {
+            font-family: var(--font-serif);
+            color: var(--color-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .yao-modern {
+            font-size: 0.9rem;
+            color: var(--color-light-ink);
+        }
+
+        /* 用九/用六 */
+        .yong-section {
+            background: linear-gradient(135deg, rgba(212, 165, 116, 0.1), rgba(139, 69, 19, 0.05));
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid var(--color-copper);
+        }
+
+        .yong-title {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-copper);
+            margin-bottom: 0.75rem;
+        }
+
+        .yong-original {
+            font-family: var(--font-serif);
+            color: var(--color-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .yong-modern {
+            font-size: 0.9rem;
+            color: var(--color-text);
+        }
+
+        /* 占位提示 */
+        .placeholder-text {
+            color: var(--color-light-ink);
+            font-style: italic;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .hexagram-symbol {
+                font-size: 4.5rem;
+            }
+
+            .hexagram-name {
+                font-size: 1.5rem;
+            }
+
+            .hexagram-inner-outer {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .yao-graphic .line {
+                width: 60px;
+            }
+
+            .detail-nav {
+                padding: 0.75rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="detail-page">
+        <!-- 顶部导航 -->
+        <nav class="detail-nav">
+            <a href="hexagrams.html" class="back-btn">
+                <span>←</span>
+                <span>返回</span>
+            </a>
+            <span class="page-title">卦象详情</span>
+            <div class="nav-spacer"></div>
+        </nav>
+
+        <!-- 主内容 -->
+        <main class="detail-content">
+            <!-- 卦象头部 -->
+            <section class="hexagram-header">
+                <div class="hexagram-symbol" id="hexSymbol">—</div>
+                <div class="hexagram-name" id="hexName">—</div>
+                <div class="hexagram-index" id="hexIndex">—</div>
+                <div class="hexagram-inner-outer" id="hexInnerOuter">
+                    <span>内卦：—</span>
+                    <span>外卦：—</span>
+                </div>
+                <!-- 爻画 -->
+                <div class="yao-graphics" id="yaoGraphics"></div>
+            </section>
+
+            <!-- 卦辞区块 -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <span class="icon">☰</span>
+                    卦辞
+                </h2>
+                <div class="guaci-original" id="guaciOriginal">—</div>
+                <div class="guaci-modern" id="guaciModern">—</div>
+                <div class="guaci-philosophy" id="guaciPhilosophy">—</div>
+            </section>
+
+            <!-- 爻辞区块 -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <span class="icon">☰</span>
+                    六爻详解
+                </h2>
+                <div id="yaoListContainer">
+                    <!-- 动态填充 -->
+                </div>
+            </section>
+
+            <!-- 用九/用六区块 -->
+            <section class="yong-section" id="yongSection" style="display: none;">
+                <h3 class="yong-title" id="yongTitle">—</h3>
+                <div class="yong-original" id="yongOriginal">—</div>
+                <div class="yong-modern" id="yongModern">—</div>
+            </section>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">开篇</a></li>
+                <li><a href="main.html" class="nav-link">演算</a></li>
+                <li><a href="bagua.html" class="nav-link">八卦</a></li>
+                <li><a href="hexagrams.html" class="nav-link active">六十四卦</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <script src="assets/scripts/hexagramsDB.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从URL获取卦的index
+            const urlParams = new URLSearchParams(window.location.search);
+            const index = parseInt(urlParams.get('index'), 10);
+
+            if (!index || index < 1 || index > 64) {
+                document.getElementById('hexSymbol').textContent = '?';
+                document.getElementById('hexName').textContent = '未找到该卦';
+                return;
+            }
+
+            // 获取卦对象
+            const hexagram = getHexagramByIndex(index);
+
+            if (!hexagram) {
+                document.getElementById('hexSymbol').textContent = '?';
+                document.getElementById('hexName').textContent = '数据加载失败';
+                return;
+            }
+
+            // 渲染卦象头部
+            document.getElementById('hexSymbol').textContent = hexagram.symbol;
+            document.getElementById('hexName').textContent = hexagram.name;
+            document.getElementById('hexIndex').textContent = '第 ' + hexagram.index + ' 卦';
+            document.getElementById('hexInnerOuter').innerHTML = 
+                '<span>内卦：' + hexagram.innerGua + '</span>' +
+                '<span>外卦：' + hexagram.outerGua + '</span>';
+
+            // 渲染爻画
+            renderYaoGraphics(hexagram.binary);
+
+            // 渲染卦辞
+            if (hexagram.guaci) {
+                document.getElementById('guaciOriginal').textContent = hexagram.guaci.original || '—';
+                document.getElementById('guaciModern').textContent = hexagram.guaci.modern || '—';
+            }
+            document.getElementById('guaciPhilosophy').textContent = hexagram.philosophy || '—';
+
+            // 渲染爻辞
+            renderYaoList(hexagram);
+
+            // 渲染用九/用六
+            renderYong(hexagram);
+        });
+
+        function renderYaoGraphics(binary) {
+            const container = document.getElementById('yaoGraphics');
+            container.innerHTML = '';
+
+            const yaoLabels = ['上爻', '五爻', '四爻', '三爻', '二爻', '初爻'];
+
+            // binary从下至上：[0]=初爻, [5]=上爻
+            // 渲染时从后往前（上爻到初爻）
+            for (let i = 5; i >= 0; i--) {
+                const graphic = document.createElement('div');
+                graphic.className = 'yao-graphic';
+
+                const isYang = binary[i] === 1;
+                const line = document.createElement('div');
+                line.className = 'line ' + (isYang ? 'yang' : 'yin');
+                
+                const label = document.createElement('span');
+                label.className = 'yao-label';
+                label.textContent = yaoLabels[5 - i];
+
+                graphic.appendChild(line);
+                graphic.appendChild(label);
+                container.appendChild(graphic);
+            }
+        }
+
+        function renderYaoList(hexagram) {
+            const container = document.getElementById('yaoListContainer');
+
+            if (!hexagram.yaos || hexagram.yaos.length === 0) {
+                container.innerHTML = '<p class="placeholder-text">爻辞数据待填充</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+
+            hexagram.yaos.forEach(yao => {
+                const item = document.createElement('div');
+                item.className = 'yao-item';
+
+                item.innerHTML = 
+                    '<div class="yao-header">' +
+                        '<span class="yao-title">' + yao.title + '</span>' +
+                    '</div>' +
+                    '<div class="yao-original">' + yao.original + '</div>' +
+                    '<div class="yao-modern">' + yao.modern + '</div>';
+
+                container.appendChild(item);
+            });
+        }
+
+        function renderYong(hexagram) {
+            const section = document.getElementById('yongSection');
+
+            if (hexagram.yongJiu) {
+                section.style.display = 'block';
+                document.getElementById('yongTitle').textContent = '用九';
+                document.getElementById('yongOriginal').textContent = hexagram.yongJiu.original || '—';
+                document.getElementById('yongModern').textContent = hexagram.yongJiu.modern || '—';
+            } else if (hexagram.yongLiu) {
+                section.style.display = 'block';
+                document.getElementById('yongTitle').textContent = '用六';
+                document.getElementById('yongOriginal').textContent = hexagram.yongLiu.original || '—';
+                document.getElementById('yongModern').textContent = hexagram.yongLiu.modern || '—';
+            }
+        }
+    </script>
+</body>
+</html>

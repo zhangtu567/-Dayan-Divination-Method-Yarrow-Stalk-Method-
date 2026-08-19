@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>八卦科普 · 周易基础</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/main.css">
+    <style>
+        .bagua-page {
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        .page-header {
+            text-align: center;
+            padding: 2.5rem 1rem 2rem;
+            background: linear-gradient(180deg, rgba(212, 165, 116, 0.08) 0%, transparent 100%);
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            color: var(--color-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header .subtitle {
+            font-size: 0.9rem;
+            color: var(--color-light-ink);
+        }
+
+        .page-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .content-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--color-divider);
+            box-shadow: 0 2px 8px var(--color-shadow);
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            color: var(--color-ink);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--color-copper);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title .icon {
+            font-size: 1.5rem;
+        }
+
+        .text-block {
+            line-height: 1.9;
+            color: var(--color-text);
+            margin-bottom: 1rem;
+        }
+
+        .text-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .emphasis {
+            color: var(--color-copper);
+            font-weight: 500;
+        }
+
+        /* 阴阳图示 */
+        .yin-yang-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .yin-yang-item {
+            text-align: center;
+        }
+
+        .yin-yang-symbol {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .yin-yang-label {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--color-ink);
+        }
+
+        .yin-yang-desc {
+            font-size: 0.85rem;
+            color: var(--color-light-ink);
+            margin-top: 0.25rem;
+        }
+
+        /* 四象图示 */
+        .four-images {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            padding: 1rem 0;
+        }
+
+        .image-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            border: 1px solid var(--color-divider);
+        }
+
+        .image-symbol {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 0.5rem auto 0.75rem;
+            width: 60px;
+            height: 22px;
+        }
+
+        /* 四象：阳爻 = 一整条横线 */
+        .image-symbol .siyao-yang {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 1px;
+        }
+
+        /* 四象：阴爻 = 中间断开的两段 */
+        .image-symbol .siyao-yin {
+            width: 100%;
+            height: 6px;
+            background:
+                linear-gradient(to right,
+                    #333 0%, #333 45%,
+                    transparent 45%, transparent 55%,
+                    #333 55%, #333 100%);
+            border-radius: 1px;
+        }
+
+        .image-name {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: var(--color-ink);
+        }
+
+        .image-meaning {
+            font-size: 0.8rem;
+            color: var(--color-light-ink);
+            margin-top: 0.25rem;
+        }
+
+        /* 八卦列表 */
+        .bagua-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            padding: 1rem 0;
+        }
+
+        .bagua-item {
+            text-align: center;
+            padding: 0.75rem 0.5rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            border: 1px solid var(--color-divider);
+            transition: all 0.3s ease;
+        }
+
+        .bagua-item:hover {
+            border-color: var(--color-copper);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--color-shadow);
+        }
+
+        .bagua-symbol {
+            font-size: 2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .bagua-name {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            color: var(--color-ink);
+        }
+
+        .bagua-nature {
+            font-size: 0.75rem;
+            color: var(--color-light-ink);
+        }
+
+        /* 内外卦说明 */
+        .gua-structure {
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .gua-structure-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .gua-box {
+            text-align: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid var(--color-divider);
+            min-width: 80px;
+        }
+
+        .gua-box.outer {
+            border-color: var(--color-copper);
+        }
+
+        .gua-box-label {
+            font-size: 0.75rem;
+            color: var(--color-light-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .gua-box-symbol {
+            font-size: 1.5rem;
+            color: var(--color-ink);
+        }
+
+        .gua-structure-desc {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        /* 六爻生成顺序 */
+        .yao-order {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .yao-order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .yao-order-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .yao-order-num {
+            width: 24px;
+            height: 24px;
+            background: var(--color-copper);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .yao-order-arrow {
+            color: var(--color-light-ink);
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .bagua-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .four-images {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .yin-yang-diagram {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bagua-page">
+        <!-- 顶部标题 -->
+        <header class="page-header">
+            <h1>八卦科普</h1>
+            <p class="subtitle">阴阳 · 四象 · 八卦</p>
+        </header>
+
+        <!-- 主内容 -->
+        <main class="page-content">
+            <!-- 阴阳概念 -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <span class="icon">☯</span>
+                    一、阴阳之道
+                </h2>
+                <p class="text-block">
+                    <span class="emphasis">阴阳</span>是《周易》最基础的哲学概念，代表宇宙间两种最基本的对立统一力量。
+                </p>
+                <p class="text-block">
+                    阳爻符号为 <span class="emphasis">「—」</span>（一长横），象征 <span class="emphasis">阳刚、主动、创造、明亮</span>；
+                    阴爻符号为 <span class="emphasis">「--」</span>（两短横），象征 <span class="emphasis">阴柔、被动、承载、幽暗</span>。
+                </p>
+
+                <div class="yin-yang-diagram">
+                    <div class="yin-yang-item">
+                        <div class="yin-yang-symbol">—</div>
+                        <div class="yin-yang-label">阳爻</div>
+                        <div class="yin-yang-desc">刚健、创造、主动</div>
+                    </div>
+                    <div class="yin-yang-item">
+                        <div class="yin-yang-symbol">--</div>
+                        <div class="yin-yang-label">阴爻</div>
+                        <div class="yin-yang-desc">柔顺、承载、被动</div>
+                    </div>
+                </div>
+
+                <p class="text-block">
+                    阴阳并非绝对对立，而是相互依存、相互转化。正如日夜交替、四季轮转，<span class="emphasis">阳极生阴，阴极生阳</span>。
+                </p>
+            </section>
+
+            <!-- 四象 -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <span class="icon">☰</span>
+                    二、四象生成
+                </h2>
+                <p class="text-block">
+                    由阴阳两爻相重生成<span class="emphasis">四象</span>：
+                    下阳上阳为 <span class="emphasis">太阳</span>，下阴上阳为 <span class="emphasis">少阳</span>，
+                    下阳上阴为 <span class="emphasis">少阴</span>，下阴上阴为 <span class="emphasis">太阴</span>。
+                </p>
+
+                <div class="four-images">
+                    <div class="image-item">
+                        <div class="image-symbol">
+                            <div class="siyao-yang"></div>
+                            <div class="siyao-yin"></div>
+                        </div>
+                        <div class="image-name">少阳</div>
+                        <div class="image-meaning">阴中生阳，初生之阳</div>
+                    </div>
+                    <div class="image-item">
+                        <div class="image-symbol">
+                            <div class="siyao-yang"></div>
+                            <div class="siyao-yang"></div>
+                        </div>
+                        <div class="image-name">太阳</div>
+                        <div class="image-meaning">二阳重叠，最盛之阳</div>
+                    </div>
+                    <div class="image-item">
+                        <div class="image-symbol">
+                            <div class="siyao-yin"></div>
+                            <div class="siyao-yang"></div>
+                        </div>
+                        <div class="image-name">少阴</div>
+                        <div class="image-meaning">阳中生阴，初生之阴</div>
+                    </div>
+                    <div class="image-item">
+                        <div class="image-symbol">
+                            <div class="siyao-yin"></div>
+                            <div class="siyao-yin"></div>
+                        </div>
+                        <div class="image-name">太阴</div>
+                        <div class="image-meaning">二阴重叠，最盛之阴</div>
+                    </div>
+                </div>
+
+                <p class="text-block">
+                    四象进一步对应四季：<span class="emphasis">太阳主夏</span>，<span class="emphasis">少阳主春</span>，
+                    <span class="emphasis">少阴主秋</span>，<span class="emphasis">太阴主冬</span>。
+                    这是先民将阴阳消长与自然节律相融合的体现。
+                </p>
+            </section>
+
+            <!-- 八卦生成 -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <span class="icon">☷</span>
+                    三、八卦生成
+                </h2>
+                <p class="text-block">
+                    三个爻位，三重叠加，形成<span class="emphasis">八卦</span>。每一卦由三个阴阳爻组成，各有其象征意义。
+                </p>
+
+                <div class="bagua-grid">
+                    <div class="bagua-item">
+                        <div class="bagua-symbol">☰</div>
+                        <div class="bagua-name">乾</div>
+                        <div class="bagua-nature">天</div>
+                    </div>
+                    <div class="bagua-item">
+                        <div class="bagua-symbol">☱</div>
+                        <div class="bagua-name">兑</div>
+                        <div class="bagua-nature">泽</div>
+                    </div>
+                    <div class="bagua-item">
+                        <div class="bagua-symbol">☲</div>
+                        <div class="bagua-name">离</div>
+                        <div class="bagua-nature">火</div>
+                    </div>
+                    <div class="bagua-item">
+                        <div class="bagua-symbol">☳</div>
+                        <div class="bagua-name">震</div>
+                        <div class="bagua-nature">雷</div>
+                    </div>
+                    <div class="bagua-item">
+                        <div class="bagua-symbol">☴</div>
+                        <div class="bagua-name">巽</div>
+                        <div class="bagua-nature">风</div>
+                    </div>
+                    <div class="bagua-item">
+                        <div class="bagua-symbol">☵</div>
+                        <div class="bagua-name">坎</div>
+                        <div class="bagua-nature">水</div>
+                    </div>
+                    <div class="bagua-item">
+                        <div class="bagua-symbol">☶</div>
+                        <div class="bagua-name">艮</div>
+                        <div class="bagua-nature">山</div>
+                    </div>
+                    <div class="bagua-item">
+                        <div class="bagua-symbol">☷</div>
+                        <div class="bagua-name">坤</div>
+                        <div class="bagua-nature">地</div>
+                    </div>
+                </div>
+
+                <p class="text-block">
+                    八卦歌诀：<span class="emphasis">乾三连，坤六断，震仰盂，艮覆碗，
+                    离中虚，坎中满，兑上缺，巽下断</span>。
+                </p>
+            </section>
+
+            <!-- 内外卦概念 -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <span class="icon">☷</span>
+                    四、内外卦（卦象结构）
+                </h2>
+                <p class="text-block">
+                    六十四卦由<span class="emphasis">两个八卦</span>上下重叠而成。
+                    上方三个爻为<span class="emphasis">外卦（上卦）</span>，
+                    下方三个爻为<span class="emphasis">内卦（下卦）</span>。
+                </p>
+
+                <div class="gua-structure">
+                    <div class="gua-structure-diagram">
+                        <div class="gua-box outer">
+                            <div class="gua-box-label">上卦（外卦）</div>
+                            <div class="gua-box-symbol">☰</div>
+                        </div>
+                        <div class="gua-box">
+                            <div class="gua-box-label">下卦（内卦）</div>
+                            <div class="gua-box-symbol">☷</div>
+                        </div>
+                    </div>
+                    <div class="gua-structure-desc">
+                        如「泰卦」上为坤，下为乾，象征「天地交泰」之象
+                    </div>
+                </div>
+
+                <p class="text-block">
+                    内卦代表<span class="emphasis">事物内部、本体、自己</span>；
+                    外卦代表<span class="emphasis">外部环境、客体、他人</span>。
+                    观察内外卦的互动关系，是解读六爻卦象的重要视角。
+                </p>
+            </section>
+
+            <!-- 六爻顺序 -->
+            <section class="content-section">
+                <h2 class="section-title">
+                    <span class="icon">☰</span>
+                    五、六爻生成顺序
+                </h2>
+                <p class="text-block">
+                    六爻卦象从下往上构建爻位。大衍筮法演算时，<span class="emphasis">最先得出的是初爻（最下方）</span>，
+                    最后得出的是上爻（最上方）。
+                </p>
+
+                <div class="yao-order">
+                    <div class="yao-order-list">
+                        <div class="yao-order-item">
+                            <span class="yao-order-num">1</span>
+                            <span>初爻（下爻之始）</span>
+                        </div>
+                        <div class="yao-order-item">
+                            <span class="yao-order-num">2</span>
+                            <span>二爻（内卦中位）</span>
+                        </div>
+                        <div class="yao-order-item">
+                            <span class="yao-order-num">3</span>
+                            <span>三爻（内卦上爻）</span>
+                        </div>
+                        <div class="yao-order-item">
+                            <span class="yao-order-num">4</span>
+                            <span>四爻（外卦下爻）</span>
+                        </div>
+                        <div class="yao-order-item">
+                            <span class="yao-order-num">5</span>
+                            <span>五爻（外卦中位）</span>
+                        </div>
+                        <div class="yao-order-item">
+                            <span class="yao-order-num">6</span>
+                            <span>上爻（外卦上爻）</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-block">
+                    <span class="emphasis">爻位寓意</span>：初爻多表事物萌芽、基础阶段；
+                    五爻多表事物鼎盛、领导之位；
+                    上爻多表事物终结、收尾阶段。
+                </p>
+            </section>
+        </main>
+
+        <!-- 底部导航 -->
+        <nav class="nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">开篇</a></li>
+                <li><a href="main.html" class="nav-link">演算</a></li>
+                <li><a href="bagua.html" class="nav-link active">八卦</a></li>
+                <li><a href="hexagrams.html" class="nav-link">六十四卦</a></li>
+            </ul>
+        </nav>
+    </div>
+</body>
+</html>
